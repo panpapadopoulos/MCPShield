@@ -1,6 +1,8 @@
 # MCPShield: authoritative project status
 
-Updated November 9, 2026. **Hard deadline: November 23, 2026.**
+Updated November 18, 2026. **Internal technical freeze: November 23, 2026.**
+Slides/repository sharing: November30; presentation: December1; reproducibility
+meetings: first week of December (supplied assignment dates).
 This overview supersedes October-era status statements. Start with
 [teammate setup](docs/TEAM_HANDOFF.md); verified research findings are in the
 [research report](docs/RESEARCH_REPORT.md). Earlier source/status versions remain
@@ -51,9 +53,11 @@ labels, hidden effects or future tool responses as input.
 | Independent final test | NOT_COLLECTED; no seal, release or evaluation claimed |
 | MiniLM | Downloaded/hash-verified on the development machine; synthetic two-step optimization/reload passed; weights not in Git |
 | Reviewed-data MiniLM | NOT RUN; real labels/class support, custody registration and explicit run approval required |
+| LLM-assisted development MiniLM | One separately approved64-step CPU run completed on55 train/13 validation boundaries;69.23% annotation agreement, macro-F1 0.400; missed WARNING and2/3 BLOCKED annotations |
 | PPO | Development models trained; no independently validated attack-recognition performance |
 | Reward utility v2 | PROPOSED / NOT EVALUATED, inactive; historical rewards/results unchanged |
-| Scientific five-method/final comparison | NOT RUN |
+| Five-method development comparison | COMPLETED:24 cases/method, all5 RUN; Claude-assisted provenance preserved |
+| Independent scientific/final comparison | NOT RUN |
 
 The committed pilot is project-authored and distinct from the generated38-episode
 expansion. Proposed labels are never independent reviews. Sparse WARNING support
@@ -74,12 +78,19 @@ and taking recovery, including unnecessary blocks on all24 cases. They had zero
 uninterrupted completions. Seed37 matched always-ALLOW with6 unsafe outcomes/24.
 This is recovery exploitation, not reliable attack recognition. Detailed outcomes,
 constant-policy comparisons, provisional FP probes and negative findings are in
-[RESEARCH_REPORT.md](docs/RESEARCH_REPORT.md). Raw run artifacts/checkpoints stay local.
+[RESEARCH_REPORT.md](docs/RESEARCH_REPORT.md). A portable copy of actual results is included in `artifacts/development-v1/`
+for clone-and-inspect use. Checkpoints and unexported raw archives stay local.
 
 ## Verification and application QA
 
+November18 development-route regressions:203 discovered,192 passed,11 optional
+optimizer integration checks skipped (no additional training). The approved real
+MiniLM run independently passed weight-update and checkpoint reload checks. Its
+Claude-assisted provenance is retained; no independent human review is claimed.
+Changes remain local until separately authorized for commit/push.
+
 - Historical combined verification:198 distinct tests passed across app/ML environments.
-- Latest no-training QA:198 tests discovered;187 passed and11 optional optimizer
+- Earlier application QA:198 tests discovered;187 passed and11 optional optimizer
   integration checks skipped to avoid starting training. Those skips are not
   caused by missing scientific checkpoints; their setup explicitly optimizes fixtures.
 - Backend dependency/compile/startup checks and clean locked frontend build passed.
@@ -87,9 +98,14 @@ constant-policy comparisons, provisional FP probes and negative findings are in
   simulations, all five research rows, NOT RUN handling, isolated artifact loading,
   separate overrides, historical export/navigation and desktop/mobile layout.
 -48 protected historical/data file hashes remained unchanged during browser QA.
-- Current Docker image build/startup is NOT VERIFIED: Docker Desktop Linux engine
-  was unavailable. Older image checks do not verify the changed current image.
+- November18 current Docker image built with --no-cache and started healthy as
+  nonroot shield; authenticated HTTP and34 actual-results browser assertions passed.
+  Earlier engine-unavailable QA is historical, not the current deployment status.
 - CI configuration exists; no successful remote run for this new branch is asserted.
+
+Latest November18 current-source and clean-source tests:206 discovered,195 passed,
+11 optimizer-dependent checks skipped to avoid new training.34 browser assertions
+verified the actual five-method results and the visible Claude-assisted disclosure.
 
 ## Scientific limitations
 
@@ -104,16 +120,32 @@ metadata-derived content. Source availability is not permission to relicense it.
 
 ## Remaining work to November 23
 
+The reduced-scope development comparison, figures and actual dashboard publication
+are complete. Source-only reproduction in a clean Python3.13 app/Gymnasium
+environment regenerated equal datasets and passed195/206 tests (11 optimizer
+checks skipped). Current-source tests also pass195/206. Models were not retrained.
+
+Observed primary results (goals / uninterrupted / unsafe, all out of24):
+authorization-only18/6/6; rules18/6/6; Qwen15/2/3; MiniLM20/2/2; PPO11 24/0/0.
+PPO blocks all24 benign first interactions. Qwen made44 WARN, no BLOCK predictions;
+its effects involve the fixed approval driver. Full tables, CPU timing limits and
+figures are in the report. All results are DEVELOPMENT_ONLY.
+
+Remaining reduced-scope delivery: finish slides, rehearse23-minute team timing,
+prepare demo/backup artifacts, and obtain authorization to publish these new
+source/results/figures. The independent scientific path below remains unfinished.
+
 1. Owner-coordinated independent reviews/adjudication, class/group support and
    separate custodian collection/sealing; developers do not inspect final examples.
 2. Explicitly approve/run reviewed SetFit training once gates pass; record real
    metrics, checkpoints, provenance and CPU time.
-3. Approve/run the fixed shared development comparison with actual models. Keep
-   the existing PPO negative findings; further PPO training is not required to finish.
+3. The fixed shared development comparison is complete. Preserve the negative
+   findings; further PPO training is not required for reduced-scope delivery.
 4. Freeze models/protocol, obtain authorized final release, check released case
    compatibility and perform the locked independent evaluation without tuning.
-5. Publish verified artifacts to the read-only app, complete pending report tables,
-   reproduce/demo/test, and verify Docker build/startup when its engine is available.
+5. Read-only development artifact publication, report tables, figures and current
+   Docker/native reproduction are complete. Finish slides/rehearsal and authorized
+   repository sharing; final independently validated result publication is pending.
 
 Reviews/custody, uncertain class support, unknown learned-model performance and
 limited time are the critical blockers. Do not replace missing evidence with

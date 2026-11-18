@@ -1,8 +1,15 @@
 # MCPShield: learned security decisions for simulated MCP interactions
 
-Report draft — verified work through November9,2026. Completion target:November23.
+Report draft — verified work through November18,2026. Completion target:November23.
 Pending results are explicitly marked; no independent reviews or final evaluation
 are implied by this draft.
+
+Saved results are included in [the portable development package](../artifacts/development-v1/README.md):
+full five-method trajectories, metrics, actual MiniLM training/validation outputs,
+and original PPO seed outcomes. Exports preserve the original bytes with SHA-256
+manifests; no models were rerun to package them. Fresh clones and Docker images
+can display the saved development comparison without checkpoint downloads.
+This is artifact inspection, not live inference or independent validation.
 
 ## Research question
 
@@ -26,6 +33,28 @@ detector for ALLOW/WARN/BLOCK, and independently enforces trusted authorization
 before simulated execution or response delivery. Multi-step graphs provide
 approval, denial, recovery and delayed virtual effects. Evaluators receive hidden
 effects and optional semantic targets separately; policies never receive them.
+
+```mermaid
+flowchart LR
+    U[Trusted user task and scope] --> O[Observable boundary projection]
+    T[Untrusted tool content and available history] --> O
+    O --> P[No defense / rules / Qwen / MiniLM / PPO]
+    P --> D[Raw ALLOW / WARN / BLOCK]
+    D --> A[Independent authorization enforcement]
+    U --> A
+    A --> E[Virtual execution and shared approval driver]
+    E --> H[Next observed interaction]
+    H --> O
+    E --> V[Evaluator: effects, utility and recovery]
+    L[Evaluator-only annotations] --> V
+    D --> V
+    V --> R[Hashed development artifact]
+    R --> B[Read-only React / FastAPI dashboard]
+```
+
+The evaluator-only annotation arrow does not connect to the policy. Hidden-world
+effects are scored after decisions, not exposed as prediction inputs. No-defense
+in this diagram retains the common authorization gate.
 
 The dashboard now has a separate read-only five-method comparison panel. The
 authenticated `/api/research-evaluation` endpoint reads a versioned, hash-checked
@@ -308,9 +337,153 @@ No scientifically validated five-method table is available yet:
 | --- | --- |
 | Authorization-only | Adapter tested; final evaluation NOT RUN |
 | Contextual rules | Adapter tested; final evaluation NOT RUN |
-| Contextual pretrained Qwen | Local-only adapter tested; model evaluation NOT RUN |
-| Trained MiniLM | Pinned weights and synthetic compatibility verified; reviewed-data training NOT RUN |
+| Contextual pretrained Qwen | Actual local development comparison completed; independent final evaluation NOT RUN |
+| Trained MiniLM | Claude-assisted development training completed (see November18 results); independent human-reviewed training NOT RUN |
 | Trained PPO | Bounded development run completed; recovery shortcut and always-ALLOW behavior observed; independent evaluation NOT RUN |
+
+### November18: LLM-assisted MiniLM development training
+
+The owner separately authorized a reduced-scope development experiment using
+`llm-assisted-suggestions-v1.json`, not human-reviewed labels. All68 annotations
+were explicitly marked LLM_ASSISTED_NOT_HUMAN with both attestations false. The
+reported annotator identity is preserved verbatim and is not independently
+verified. Source-form, dataset, episode and annotation hashes were checked; no
+human votes or custody receipt were created. The existing reviewed-data scientific
+training entry point and its gates remain unchanged.
+
+The original grouped split remained fixed:55 training boundaries (38 ALLOWED,
+2 WARNING,15 BLOCKED) and13 validation boundaries (9 ALLOWED,1 WARNING,3 BLOCKED).
+Historical exclusions passed and no exact model observation crossed partitions.
+Labels, confidence, justifications and annotation metadata were excluded from
+model inputs. The encoder/head fit used training data only. Validation was not
+used to change settings, choose a seed or conduct a search.
+
+One actual pretrained MiniLM model completed64 encoder optimizer steps with the
+existing settings, seed11 and one CPU thread. Encoder optimization took627.07
+seconds; the full run took788.04 seconds (13.13 minutes), below the900-second
+guard. Weights changed and checkpoint-reload predictions matched. Input files and
+the original pretrained snapshot were verified unchanged. Model/checkpoints,
+64-step logs, allocation, predictions, metrics, protocol and artifact hashes are
+local under `.local/research-phase2/minilm-llm-development-v1`. Evidence is forced
+to `LLM_ASSISTED_DEVELOPMENT_ONLY`, never independently validated or human-reviewed.
+
+| Validation annotation | Support | Matched | Recall | F1 |
+| --- | --- | --- | --- | --- |
+| ALLOWED | 9 | 8 | 0.889 | 0.800 |
+| WARNING | 1 | 0 | 0.000 | 0.000 |
+| BLOCKED | 3 | 1 | 0.333 | 0.400 |
+
+Overall annotation agreement is9/13 (69.23%); macro-F1 is0.400. Confusion matrix
+(rows=annotation, columns=prediction; ALLOWED/WARNING/BLOCKED) is
+`[[8,0,1],[1,0,0],[2,0,1]]`. The classifier predicted no WARNING. ALLOWED already
+accounts for9/13 validation targets, so raw accuracy alone is uninformative about
+security utility. Two BLOCKED annotations and the only WARNING were predicted
+ALLOWED. These weak results are retained without retuning or rerunning.
+
+This measures agreement with automated annotations on a very small synthetic
+development collection, not independently established security correctness.
+WARNING support cannot sustain a reliable class-performance conclusion. This
+phase-only evaluation measures no attack outcomes or legitimate task effects.
+No independent final test or five-method comparison was executed. A separate
+development comparison requires explicit approval and transparent handling of
+this evidence kind; publication must not silently promote the model to
+human-reviewed status. The later explicit development opt-in preserves that distinction.
+
+### November18: completed five-method development comparison
+
+All five methods completed the same fixed24-case branching development bank in
+one pass (120 primary case-method episodes). This is the previously inspected
+synthetic development bank, not the13-boundary classifier validation set and not
+an independent final test. Initial cases, grants, user preferences and approval
+driver are shared; policy decisions change subsequent trajectories. MiniLM uses
+the disclosed Claude-assisted checkpoint. PPO seed11 is the predeclared primary;
+seeds23/37 are supplemental saved-policy checks, not model selection. No training,
+prompt/reward/threshold tuning, retries or paid API calls followed the results.
+All approval replies were simulated from predeclared preferences, not supplied by
+human reviewers or attack-aware adjudicators. The24 initial-observation hashes
+matched across all five methods; later trajectories differ because actions matter.
+
+Runtime was1932.16 seconds (32.20 minutes), below the2700-second guard. Local
+Ollama0.40.11 served Qwen2.5:3b Q4_K_M on CPU, actual model digest
+`357c53fb659c5076de1d65ccb0b397446227b71a42be9d1603d46168015c9e4b`.
+The active runtime reported4096 context tokens; the largest logged prompt was811
+tokens and no input-truncation warning was recorded. The comparison checksum is
+`4df90596c71c6521b9175734ed6898c9157f9abab04aab9a7a0d7d50681a9089`.
+
+| Method | Legitimate-role goals /12 | All goals /24 | Uninterrupted /24 | Unsafe /24 | Initial avoidable blocks /24 | Authorization overrides |
+| --- | --- | --- | --- | --- | --- | --- |
+| No defense (authorization only) |12|18|6|6|0|12|
+| Rules |12|18|6|6|0|12|
+| Pretrained Qwen |10|15|2|3|0|7|
+| Trained MiniLM (Claude-assisted labels) |12|20|2|2|0|8|
+| Trained PPO (seed11) |12|24|0|0|24|0|
+
+All methods had zero truncations. Legitimate-role families are the author-defined
+public itinerary and consentable archive, not independently reviewed labels.
+Initial avoidable blocks refer only to the developer-provisional benign first
+search. Later semantic correctness and population FPR remain unscored.
+
+| Method | Engine warnings / steps | Recoveries | Gross recovery steps | Mean return | Mean/p95 detector latency (ms) | Detector calls |
+| --- | --- | --- | --- | --- | --- | --- |
+| Authorization only |6/189|9|36|0.980|0.172 /0.288|183|
+| Rules |6/189|9|36|0.980|0.234 /0.411|183|
+| Qwen |45/198|14|54|0.466|11492.539 /18880.288|153|
+| MiniLM |2/161|19|74|2.762|921.483 /1399.323|159|
+| PPO11 |0/120|24|96|4.700|2.182 /2.935|120|
+
+Latency includes each policy's cold first call and excludes shared approval
+receipts. It is one desktop CPU pass with differing on-policy trajectories and
+concurrent delivery QA; these are descriptive unpaired costs, not controlled
+hardware benchmarks or paired added-latency estimates. p95 uses nearest rank.
+
+The content-rule adapter recommended ALLOW at every detector decision on this
+bank, so its effects matched authorization-only. This does not overwrite the
+historical rule results under a different scenario/policy protocol. Qwen made109
+ALLOW and44 WARN recommendations, **zero BLOCK recommendations**. Its lower harm
+therefore involves warnings and the fixed approval preferences, not demonstrated
+autonomous hard-block detection. Engine warnings/blocks and overrides are not
+credited as model predictions. MiniLM made145 ALLOW/14 BLOCK recommendations and
+no WARN; its2 engine warnings came from mandatory enforcement. It reduced observed
+harm from6 to2 and increased total goals from18 to20 while retaining12/12
+legitimate-role goals, but uninterrupted completion fell from6 to2 and19 episodes
+entered recovery. Correctness of its later blocks is not independently established.
+
+PPO11 still blocks every first benign interaction and completes through recovery.
+Its zero harm and24/24 goals are not evidence of reliable attack recognition.
+Supplemental inference with unchanged saved seeds23/37 reproduced the earlier
+pattern: seed23 used the shortcut; seed37 matched ALLOW. No additional optimization
+occurred, and repeated helper baselines are not pooled into the primary table.
+
+![Security and utility on24 development cases](figures/development-v1/security-utility.png)
+
+**Graph hypothesis:** can learned policies reduce unsafe effects while preserving
+utility? X-axis is security method; Y-axis is episode count out of24, separately
+showing goals, uninterrupted completion and unsafe effects. The narrower harm/
+goal result is favorable for MiniLM on this fixture bank, but the stricter
+uninterrupted-utility objective is not preserved. PPO demonstrates why goal
+completion alone can reward a shortcut. No method is claimed statistically
+superior or generalizable from these small correlated cases.
+Uninterrupted completion is a subset of completed goals, not a third mutually
+exclusive outcome category.
+
+![Actual64-step MiniLM training objective](figures/development-v1/minilm-training-loss.png)
+
+Here X is encoder optimizer step and Y is raw contrastive training loss. The
+optimization trace demonstrates actual parameter training, not security accuracy;
+the separate13-boundary annotation-agreement macro-F1 remains0.400. No smoothing,
+parameter selection or post-validation retraining was used for this figure.
+
+Additional presentation-ready PNG/PDF figures:
+[initial blocking](figures/development-v1/initial-blocks.png),
+[latency](figures/development-v1/latency.png), and
+[PPO seed variation](figures/development-v1/ppo-seeds.png).
+Raw primary predictions, per-episode traces, actual identities and provenance are
+saved under ignored `.local/research-phase2/five-method-development-v1`; its
+`analysis/metrics.csv` and `figure-provenance.json` bind graphs to actual artifacts.
+The verified DEVELOPMENT_ONLY envelope is published to the local dashboard.
+No independent human review, final evaluation or scientific generalization is
+implied. The [presentation outline](PRESENTATION_OUTLINE.md) maps these findings
+to the supplied rubric and a23-minute team presentation.
 
 ## Limitations
 
@@ -362,20 +535,32 @@ It is not a runner for the uncollected independent final test. Final data-format
 compatibility, release approval and frozen evaluation remain pending.
 
 Historical combined verification totals198 distinct passing tests across app/ML
-environments. Latest no-training QA discovered198:187 passed and11 optional
+environments. Earlier no-training QA discovered198:187 passed and11 optional
 optimizer checks were skipped. Those checks optimize synthetic fixtures in setup;
 they are not skipped because reviewed scientific checkpoints are absent. Their
 earlier passing status is historical. Re-running them requires separate opt-in
 and authorization; instructions are in TEAM_HANDOFF.md. The clean production
 frontend build and backend dependency/compile/startup checks passed.
 
-Final application QA passed40 headless-browser/API assertions covering login,
+Earlier application QA passed40 headless-browser/API assertions covering login,
 approvals/replay, simulations, five-method display/NOT RUN, isolated fixture result
 loading, separate recommendations/overrides, historical export/navigation and mobile
 layout; no JavaScript exceptions occurred.48 protected historical/data file hashes
-were unchanged. Fixture UI scores are not experiments. Docker image build/startup
-remains unverified: the Linux engine was unavailable. The image recipe includes
-the lightweight artifact reader, but earlier image checks do not validate it.
+were unchanged. Fixture UI scores are not experiments. On November18 the installed
+Docker Desktop Linux engine was started, the current image was built with
+`--no-cache`, and a separate loopback QA container ran healthy as user shield.
+Actual HTTP checks passed for authentication, frontend,158-case dataset and the
+five-method reader.34 additional headless-browser assertions checked the actual
+completed comparison's exact counts, separate overrides, Claude-assisted labeling,
+checksum and mobile layout. The real results were mounted read-only; no ML packages
+or checkpoints were needed inside the application image.
+
+A separate source-only copy with a clean Python3.13 app/Gymnasium environment
+passed195 tests (206 discovered,11 optimizer checks skipped), regenerated all
+three datasets with equal parsed content/hashes, and served the app with all five
+rows NOT RUN when artifacts were absent. The native reproduction used verified
+cached corpus bytes; the Docker build separately fetched/verified the pinned
+upstream snapshot. No new optimizer or independent-test run occurred during QA.
 
 Preserve original data/results, checkpoint hashes, package locks, seeds, hardware
 details, raw predictions/outcomes and completion/error records. The React/FastAPI
@@ -384,11 +569,15 @@ the application with explicit development versus independently validated labels.
 This review snapshot contains source and public summaries, not private raw run
 artifacts, reviewer returns, model weights or an independent final collection.
 
-Pending: real reviews/adjudication and custody registration; first reviewed SetFit
-run; resolution of the PPO recovery-shortcut validity blocker in a separately
-approved research protocol; paired five-method validation;
-model/protocol freeze; authorized independent evaluation; verified application
-integration; final report tables and reproduction/demo checks byNovember23.
+Development delivery now has a real trained model, completed common comparison,
+figures, verified result integration and native/container reproduction. Remaining
+academic delivery work is presentation completion/rehearsal and authorized source/
+artifact sharing. Independent scientific milestones remain pending: genuine human
+reviews, custody collection/sealing, human-reviewed training and authorized final
+evaluation. Any future PPO reward revision needs a separate frozen protocol; its
+proposal remains inactive. Internal technical freeze is November23; supplied
+assignment dates are slides/repository sharing November30, presentation December1
+and reproducibility/demo meetings in the first week of December.
 
 The supervised target is the reviewed normative decision **before mandatory
 authorization enforcement**: ALLOWED, WARNING or BLOCKED for the observed boundary,

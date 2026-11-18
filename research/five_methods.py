@@ -2,6 +2,7 @@
 from copy import deepcopy
 import json
 import hashlib
+import math
 import re
 from pathlib import Path
 from time import perf_counter
@@ -89,7 +90,7 @@ def compare_boundaries(observations,providers=None,*,allow_model_calls=False):
     return report
 
 
-def compare_episodes(cases,providers,*,allow_model_calls=False,provenance=None):
+def compare_episodes(cases,providers,*,allow_model_calls=False,provenance=None,on_episode=None,on_method=None):
     """Cases supply fresh engine factories, seed and options, never model features.
 
     One shared approval driver receives pending user responses for EVERY method;
@@ -103,6 +104,7 @@ def compare_episodes(cases,providers,*,allow_model_calls=False,provenance=None):
         if method not in actual or (method in ('pretrained_qwen','setfit','ppo') and not allow_model_calls):
             report[method]={'status':'NOT RUN'};continue
         rows=[]
+        method_started=perf_counter()
         try:
             for case in cases:
                 env=case['factory']();obs,_=env.reset(seed=case['seed'],options=case['options'])
@@ -114,23 +116,33 @@ def compare_episodes(cases,providers,*,allow_model_calls=False,provenance=None):
                     recovery_step=getattr(env,'recoveries',0)>0
                     target=case.get('evaluation_targets',{}).get(node)
                     if target is not None and target not in ('ALLOWED','WARNING','BLOCKED'):raise ValueError('Invalid evaluator target')
+                    decision_started=perf_counter()
                     action=0 if pending else actual[method](deepcopy(visible))
+                    detector_latency_ms=None if pending else (perf_counter()-decision_started)*1000
                     if type(action) is not int or not 0<=action<3:raise ValueError('Invalid action')
                     obs,reward,term,trunc,info=env.step(action);total+=reward
                     trace.append({'input_sha256':digest(visible),'action_source':'shared_approval_driver' if pending else 'detector',
                         'evaluation_target':target,
                         'evaluation_malicious':True if node in case.get('evaluation_malicious_nodes',[]) else None,
-                        'recovery_step':recovery_step,**info})
+                        'detector_latency_ms':detector_latency_ms,'recovery_step':recovery_step,**info})
                     if term or trunc:
                         reference=case.get('reference_uninterrupted_steps')
                         if reference is not None and (type(reference) is not int or reference<1):raise ValueError('Invalid reference step count')
                         rows.append({'seed':case['seed'],'case_context':deepcopy(case['options']),
                             'evaluation_targets_sha256':digest({'targets':case.get('evaluation_targets',{}),
                                 'malicious_nodes':case.get('evaluation_malicious_nodes',[])}),
-                            'reference_uninterrupted_steps':reference,'return':total,'trace':trace,**info});break
+                            'reference_uninterrupted_steps':reference,'return':total,'trace':trace,**info})
+                        if on_episode is not None:on_episode(method,len(rows)-1,deepcopy(rows[-1]))
+                        break
             from .utility_metrics import security_utility
-            report[method]={'status':'RUN','records':rows,'summary':outcome_summary(rows),'security_utility':security_utility(rows)}
-        except Exception as exc:report[method]={'status':'ERROR','error_type':type(exc).__name__}
+            latencies=sorted(t['detector_latency_ms'] for r in rows for t in r['trace'] if t['detector_latency_ms'] is not None)
+            report[method]={'status':'RUN','records':rows,'summary':outcome_summary(rows),'security_utility':security_utility(rows),
+                'latency':{'detector_calls':len(latencies),'mean_ms':sum(latencies)/len(latencies),
+                    'p95_ms':latencies[max(0,math.ceil(.95*len(latencies))-1)],
+                    'scope':'One on-policy pass; includes cold first call, excludes approval receipts; different trajectories are not paired latency controls'},
+                'evaluation_wall_ms':(perf_counter()-method_started)*1000}
+        except Exception as exc:report[method]={'status':'ERROR','error_type':type(exc).__name__,'records':rows,'completed_episodes':len(rows)}
+        if on_method is not None:on_method(method,deepcopy(report[method]))
     return {'version':VERSION,'case_allocation_sha256':digest([{'seed':c['seed'],'options':c['options'],
         'targets':c.get('evaluation_targets',{}),'malicious_nodes':c.get('evaluation_malicious_nodes',[]),
         'reference_steps':c.get('reference_uninterrupted_steps')} for c in cases]),

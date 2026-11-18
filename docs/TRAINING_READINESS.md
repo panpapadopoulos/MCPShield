@@ -1,5 +1,106 @@
 # Training readiness and execution
 
+## November18 actual development comparison and publication
+
+The separately approved comparison completed all5 methods on the frozen24-case
+development bank in32.20 minutes, with no training or tuning. The new opt-in
+`--allow-llm-assisted-development` admits the actual Claude-assisted checkpoint
+while preserving its evidence kind and requiring overall DEVELOPMENT_ONLY status.
+The current scientific training gate is unchanged; synthetic smoke classifiers
+remain excluded. Actual results/figures are in RESEARCH_REPORT.md. The default
+local dashboard artifact is populated. Fresh clones now include the saved
+development comparison in `artifacts/development-v1/`; no model download is
+required to inspect it. Model inference/training remains separately provisioned.
+
+Execution record (do not rerun into existing output):
+
+```powershell
+$env:MCPSHIELD_LLM_BASE_URL='http://127.0.0.1:11434/v1'
+$env:MCPSHIELD_LLM_MODEL='qwen2.5:3b'
+$env:MCPSHIELD_LLM_API_KEY='ollama'
+$env:MCPSHIELD_LLM_TIMEOUT='120'
+.\.local\ppo-venv\Scripts\python.exe -m research.delivery `
+ --setfit-run .local/research-phase2/minilm-llm-development-v1 `
+ --ppo-run .local/ppo-development-v2 --ppo-seed 11 --include-qwen `
+ --allow-llm-assisted-development `
+ --output .local/research-phase2/five-method-development-v1/comparison.json `
+ --approve-development-comparison
+```
+
+Each completed episode and method is persisted. Partial/error methods have no
+aggregate score. The run has a2700-second guard, actual model digests and raw
+recommendations/latencies separate from approval receipts and enforcement.
+The24 first-search targets are developer-provisional, not human-reviewed labels.
+No global FPR or independent attack classification accuracy is asserted.
+
+The current application image now builds and starts healthy. For a local saved-
+result Docker demo, use a read-only report-directory mount and an explicit
+container variable (setting only a host variable does not configure Compose):
+
+```powershell
+docker build -t mcpshield:dev .
+$reports = (Resolve-Path '.local/research-phase2/five-method-development-v1').Path
+docker run --rm --name mcpshield-results -p 127.0.0.1:8000:8000 `
+ --cap-drop ALL --security-opt no-new-privileges `
+ --mount "type=bind,source=$reports,target=/reports,readonly" `
+ -e MCPSHIELD_RESEARCH_REPORT=/reports/comparison.json mcpshield:dev
+```
+
+The equivalent current image/Compose mount was tested on loopback8057 with bearer
+auth. Supply your own API token for protected use. The report reader requires no
+model packages/weights inside the application image; it displays actual saved
+evaluation results, not live model inference. Do not publish raw datasets,
+reviewer returns, model weights or credentials to Git.
+
+## Separately authorized LLM-assisted development experiment
+
+On November18 the owner approved one CPU MiniLM run using the disclosed Claude
+annotations, without human-review or final-test claims. This is a separate route,
+`research.train_llm_development`, with forced evidence tag
+`LLM_ASSISTED_DEVELOPMENT_ONLY`. It verifies the original blind-form file hash,
+dataset/episode hashes, complete annotation coverage, unchanged grouped splits,
+historical exclusions, disjoint feature inputs and three-class support. No votes
+or custody receipts are created, and the existing scientific-training gate is
+unchanged. Annotation model identity is recorded as reported, not independently
+verified. Validation scores mean agreement with those annotations, not established
+security correctness.
+
+The fixed allocation is55 train (38 ALLOWED/15 BLOCKED/2 WARNING) and13 validation
+(9 ALLOWED/3 BLOCKED/1 WARNING). WARNING support is extremely limited. Configuration
+is seed11, at most64 optimizer steps, one CPU thread, existing ModelConfig defaults
+and a900-second wall-time guard around fitting. There is no automatic binary
+conversion, seed search, budget extension or final-test access. No comparative
+experiment is authorized by this training run. Later comparison/publication needs
+the separately approved explicit LLM-assisted development opt-in described above;
+the model must never silently become human-reviewed evidence.
+
+Run artifacts are local at
+`.local/research-phase2/minilm-llm-development-v1`; the original annotation file,
+review forms/ledger and pretrained MiniLM snapshot are preserved. This command is
+an execution record, not authorization to repeat training:
+
+```powershell
+.\.local\ppo-venv\Scripts\python.exe -m research.train_llm_development `
+ --dataset data/generated/research-expansion-v3.json `
+ --splits .local/research-phase2/expansion-v3-package/splits.json `
+ --historical data/generated/scenarios-v2.json `
+ --suggestions .local/research-phase2/llm-assisted-suggestions-v1.json `
+ --form .local/research-phase2/expansion-v3-package/reviewer-A/review.json `
+ --model .local/models/minilm-pinned `
+ --output .local/research-phase2/minilm-llm-development-v1 `
+ --approve-llm-assisted-development
+```
+
+The remaining sections preserve the independently reviewed training workflow and
+earlier development milestones; that workflow still requires genuine human reviews.
+
+Actual outcome: DEVELOPMENT_COMPLETED,64 optimizer steps,788.04 seconds. On13
+validation boundaries, annotation agreement was69.23% (9/13), macro-F1 0.400;
+recall was8/9 ALLOWED,0/1 WARNING and1/3 BLOCKED. No WARNING was predicted.
+Weights updated and saved/reloaded predictions matched. These are weak,
+LLM-annotation-agreement results, not independently validated security scores.
+No tuning/retry or five-method comparison followed. Details are in the report.
+
 Status: November 9, 2026. Deadline: November 23, 2026.
 
 Paths below describe the development machine's ignored artifacts. For a fresh
@@ -175,7 +276,9 @@ diagnostics, not the first independently validated PPO research result.
 
 The existing application now has a separate read-only five-method result panel.
 `research.delivery` is the explicitly approved development-comparison/export CLI;
-its default artifact is `.local/research-phase2/dashboard-comparison-v2.json`.
+its local publication path is `.local/research-phase2/dashboard-comparison-v2.json`.
+The API falls back to bundled `artifacts/development-v1/comparison.json` when that
+local file is absent; an explicit `MCPSHIELD_RESEARCH_REPORT` overrides both.
 The authenticated `/api/research-evaluation` endpoint reads it without model
 imports or execution. Before a compatible artifact is published, all five rows
 show NOT RUN. The original four-method live simulation/evaluation is unchanged.
@@ -200,5 +303,6 @@ protocol requires new evaluations and actual model identity recording.
 The report draft is [RESEARCH_REPORT.md](RESEARCH_REPORT.md). Its results distinguish
 historical experiments, trained synthetic development diagnostics, software
 fixtures and pending independent evaluations. Application result integration
-awaits compatible verified experiment artifacts; the read-only integration itself
-is implemented and browser/API tested. A fresh clone starts with NOT RUN rows.
+includes the packaged completed development comparison and is browser/API tested.
+Fresh clones show saved development results, not live inference; independently
+validated scientific results remain pending.

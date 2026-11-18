@@ -1,0 +1,10 @@
+{
+  "status": "DEVELOPMENT_COMPLETED",
+  "evidence_kind": "LLM_ASSISTED_DEVELOPMENT_ONLY",
+  "model_tree_sha256": "0f57ad95c98fa8eac233252b1d24972386121b01110fa655c757a202634fcf71",
+  "reload_verified": true,
+  "optimizer_steps": 64,
+  "wall_seconds": 788.0358689000132,
+  "claim": "LLM annotation agreement only; NOT independently validated security effectiveness",
+  "finished_utc": "2026-11-18T16:33:02.040259+00:00"
+}

@@ -1,6 +1,7 @@
 # Teammate setup and review guide
 
-Updated November 9, 2026. Deadline: **November 23, 2026**.
+Updated November18,2026. Internal technical freeze: **November23**.
+Assignment slides/repository sharing: November30; presentation: December1.
 [PROJECT_STATUS.md](../PROJECT_STATUS.md) is the authoritative overview;
 [RESEARCH_REPORT.md](RESEARCH_REPORT.md) contains verified findings and pending work.
 
@@ -27,9 +28,10 @@ not initialize, reset or modify any separate preserved Git repository/checkpoint
 
 Git excludes .local, model weights/checkpoints, environments, raw/generated
 metadata, reviewer returns, custody payloads and results. You do not need the
-owner's .local directory to run the app. Default research rows are NOT RUN until
-compatible artifacts are produced. Historical summaries are public; raw prediction
-artifacts require a separately authorized transfer with provenance/reuse checks.
+owner's .local directory to run the app. The repository includes the actual saved
+development comparison in `artifacts/development-v1/`; the dashboard loads it
+without model weights or training. It is not live inference or independent validation.
+Other raw artifacts/checkpoints remain local unless separately packaged.
 
 ## Install and run the application
 
@@ -83,7 +85,7 @@ their own REVIEW.html/INSTRUCTIONS.md; use [REVIEW_GUIDELINES.md](REVIEW_GUIDELI
 for import/adjudication instructions. Never manufacture votes or erase dissent.
 
 Gymnasium is needed for collected environment tests; it is not a model dependency.
-Default discovery includes198 tests with11 optional optimizer checks skipped.
+Current default discovery includes206 tests:195 pass, with11 optional optimizer checks skipped.
 Those checks require a separate CPU ML environment and explicit opt-in, and their
 setup performs synthetic optimization. They do not require reviewed scientific
 checkpoints and must not be called independent efficacy experiments.
@@ -126,8 +128,12 @@ support is inadequate. No reviewed-data MiniLM or independent final evaluation e
 Read [POLICY_V2_RESULTS.md](POLICY_V2_RESULTS.md) for historical real local Qwen,
 rules and hybrid findings; [TRAINED_DEVELOPMENT_RESULTS.md](TRAINED_DEVELOPMENT_RESULTS.md)
 for the first PPO ablation; [RESEARCH_REPORT.md](RESEARCH_REPORT.md) for the longer
-PPO run, recovery exploit and pending scientific results. Raw results are ignored,
-so the absence of a report in a fresh clone means NOT RUN, not zero attack success.
+PPO run, recovery exploit and pending scientific results. The portable package
+`artifacts/development-v1/` includes raw five-method trajectories, derived metrics,
+MiniLM loss/validation outputs and original PPO seed results, with SHA-256 hashes.
+The API prefers an explicit report path, then an existing local published report,
+then the bundled development comparison. Missing selected reports mean NOT RUN,
+not zero attack success. No checkpoints are loaded by this endpoint.
 The original historical experiment UI remains operational; it can generate new
 local reports, so preserve existing evidence and use fresh output paths.
 
@@ -137,10 +143,12 @@ CLI. It accepts real reviewed SetFit/PPO checkpoints and opt-in local Qwen, reco
 actual model identities and produces a fresh checksum envelope. Its24-case bank
 is synthetic development validation, not the reviewed corpus or independent test.
 
-Example command shape AFTER checkpoint availability and separate run approval:
+Example command shape AFTER checkpoint availability and separate run approval.
+The extra LLM-assisted flag is mandatory for an LLM-annotated development model;
+it does not relax human-review training gates or permit synthetic smoke classifiers:
 
 ```powershell
-& $ml -m research.delivery --setfit-run PATH_TO_REVIEWED_SETFIT_RUN --ppo-run PATH_TO_COMPLETED_PPO_RUN --ppo-seed 11 --include-qwen --output .local/research-phase2/dashboard-comparison-v2.json --approve-development-comparison
+& $ml -m research.delivery --setfit-run PATH_TO_REVIEWED_SETFIT_RUN --ppo-run PATH_TO_COMPLETED_PPO_RUN --ppo-seed 11 --include-qwen --allow-llm-assisted-development --output .local/research-phase2/dashboard-comparison-v2.json --approve-development-comparison
 ```
 
 Qwen must be installed/running locally; configure MCPSHIELD_LLM_BASE_URL to
@@ -152,8 +160,9 @@ then Refresh results. Recommendations, authorization overrides, uninterrupted
 completion and unsafe effects stay separate. No final-test command is provided:
 release/schema compatibility/frozen protocol still require independent action.
 
-Docker recipe/Compose exist, but the CURRENT image build/startup is unverified
-because Docker Desktop Linux engine was unavailable during QA. When it is running,
+The current November18 Docker image build and healthy nonroot startup are verified,
+including authenticated loading of the actual comparison through a read-only mount.
+Start Docker Desktop Linux engine before attempting reproduction, then
 use `docker compose build --no-cache`, `docker compose up -d`, and check
 http://127.0.0.1:8000/api/health before claiming container readiness.
 
@@ -165,9 +174,11 @@ recovery exploit accounting and honest pending report sections. Reward-utility-v
 is PROPOSED / NOT EVALUATED, inactive. No additional architecture or PPO search is
 required. Do not assume the zero-harm PPO seeds recognize attacks.
 
-Critical path to November23: owner-coordinated reviews/custody -> approved SetFit
-run -> approved common comparison -> model/protocol freeze -> authorized independent
-evaluation -> verified artifact/report completion and final demo/regressions.
+The reduced-scope path has completed actual Claude-assisted MiniLM training, the
+five-method development comparison, figures, dashboard publication, clean-environment
+reproduction and Docker QA. See the report for weak/shortcut findings. Remaining
+delivery is slides, timed rehearsal/demo and authorized publication. Independent
+human review/custody, human-reviewed training and final evaluation are still pending.
 Positive PPO improvement is not required; preserve the negative results. Review
 or custody delays, sparse class support, unknown classifier behavior and Docker
 availability remain risks. Do not replace missing evidence with synthetic scores.

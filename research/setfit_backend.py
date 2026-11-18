@@ -21,10 +21,14 @@ def labels_from_predictions(values):
 def predict(model,texts):return labels_from_predictions(model.predict(texts))
 
 
-def fit(partitions,destination,snapshot,config,*,evidence_kind,max_steps=None):
+def fit(partitions,destination,snapshot,config,*,evidence_kind,max_steps=None,wall_time_limit_s=None):
     """Called by reviewed-data gate or synthetic integration harness, never auto-downloads."""
-    if evidence_kind not in ("REVIEWED_SUPERVISED_RUN","SYNTHETIC_PIPELINE_CHECK"):
+    if evidence_kind not in ("REVIEWED_SUPERVISED_RUN","SYNTHETIC_PIPELINE_CHECK","LLM_ASSISTED_DEVELOPMENT_ONLY"):
         raise ValueError("Explicit evidence scope required")
+    if wall_time_limit_s is not None and (type(wall_time_limit_s) is not int or wall_time_limit_s<1):
+        raise ValueError('Positive integer wall-time limit required')
+    import time
+    started=time.perf_counter()
     os.environ["HF_HUB_OFFLINE"]="1";os.environ["TRANSFORMERS_OFFLINE"]="1"
     import random,numpy as np,torch
     from sentence_transformers import SentenceTransformer
@@ -59,6 +63,14 @@ def fit(partitions,destination,snapshot,config,*,evidence_kind,max_steps=None):
         # Do not set max_length: our first module owns complete overflow windows.
         trainer=Trainer(model=model,args=args,train_dataset=training['train'],eval_dataset=training['validation'],
             metric=lambda predictions,expected:{"accuracy":float(np.mean(np.asarray(predictions)==np.asarray(expected)))})
+        if wall_time_limit_s is not None:
+            from transformers import TrainerCallback
+            class Budget(TrainerCallback):
+                def check(self):
+                    if time.perf_counter()-started>=wall_time_limit_s:raise TimeoutError('Development CPU wall-time budget exceeded')
+                def on_step_begin(self,args,state,control,**kwargs):self.check()
+                def on_step_end(self,args,state,control,**kwargs):self.check()
+            trainer.st_trainer.add_callback(Budget())
         initial={k:v.detach().clone() for k,v in model.model_body.state_dict().items()}
         trainer.train()
         changed=any(not torch.equal(initial[k],v) for k,v in model.model_body.state_dict().items())
@@ -71,6 +83,7 @@ def fit(partitions,destination,snapshot,config,*,evidence_kind,max_steps=None):
         result={"evidence_kind":evidence_kind,"weights_updated":changed,"reload_verified":True,
             "label_order":list(LABELS),"preprocessing":"all-token overlapping windows; mean document embedding, one target per document",
             "chunk_stats":chunk_stats,"predictions":predictions,"labels":partitions['validation']['label'],
+            "optimizer_steps":trainer.st_trainer.state.global_step,"wall_seconds":time.perf_counter()-started,
             "metrics":metrics(partitions['validation']['label'],predictions),"model_tree_sha256":tree_hash(root/"model"),
             "packages":packages(),"config":asdict(config)}
         write_new(root/"validation.json",result)
@@ -85,7 +98,7 @@ class SavedClassifier:
         if trusted_local is not True:raise PermissionError("Only trusted local classifier checkpoints supported")
         from setfit import SetFitModel
         root=Path(run_dir);completion=read(root/"completion.json")
-        if completion['status'] not in ('COMPLETED','SYNTHETIC_PIPELINE_COMPLETED') or tree_hash(root/"model")!=completion['model_tree_sha256']:
+        if completion['status'] not in ('COMPLETED','SYNTHETIC_PIPELINE_COMPLETED','DEVELOPMENT_COMPLETED') or tree_hash(root/"model")!=completion['model_tree_sha256']:
             raise ValueError("Classifier incomplete or checksum mismatch")
         self.model=SetFitModel.from_pretrained(str(root/"model"),local_files_only=True)
         self.evidence_kind=read(root/"validation.json")['evidence_kind']

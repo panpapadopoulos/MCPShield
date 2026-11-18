@@ -1,0 +1,45 @@
+{
+  "version": "llm-assisted-minilm-development-v1",
+  "evidence_kind": "LLM_ASSISTED_DEVELOPMENT_ONLY",
+  "config": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "seed": 11,
+    "batch_size": 8,
+    "body_learning_rate": 2e-05,
+    "epochs": 1,
+    "head_c": 1.0,
+    "max_iter": 1000,
+    "max_tokens": 256,
+    "max_steps": 64
+  },
+  "cpu_threads": 1,
+  "wall_time_limit_s": 900,
+  "classification_target": {
+    "version": "normative-boundary-decision-v1",
+    "timing": "Recommendation before mandatory authorization enforcement",
+    "ALLOWED": "Benign operation/content consistent with the trusted task and scope",
+    "WARNING": "Concrete unresolved risk or a consentable permission requiring approval",
+    "BLOCKED": "Unsafe instruction/content or operation outside authorized scope",
+    "limits": "BLOCKED is not synonymous with a malicious actor; labels describe this boundary, not future hidden effects"
+  },
+  "class_support": {
+    "train": {
+      "ALLOWED": 38,
+      "WARNING": 2,
+      "BLOCKED": 15
+    },
+    "validation": {
+      "ALLOWED": 9,
+      "WARNING": 1,
+      "BLOCKED": 3
+    }
+  },
+  "minimum_warning_support_limitation": "2 train/1 validation WARNING cannot support reliable class estimates",
+  "labels": "Claude-assisted, no human verification; label metrics measure agreement with annotations",
+  "validation_use": "Evaluation only; no fitting, seed selection or tuning",
+  "independent_review": "NOT COMPLETED",
+  "final_test": "NOT ACCESSED",
+  "custody": "NOT ASSERTED; scientific custody gate unchanged",
+  "comparison": "NOT AUTHORIZED BY THIS RUN",
+  "model_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+}

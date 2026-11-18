@@ -2,3 +2,5 @@
 data/authored_scenarios.json text eol=lf
 data/coverage-manifest.json text eol=lf
 data/research/*.json text eol=lf
+# Published experiment copies must retain exact bytes for SHA-256 manifests.
+artifacts/development-v1/** -text whitespace=cr-at-eol

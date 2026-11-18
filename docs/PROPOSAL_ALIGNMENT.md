@@ -3,9 +3,9 @@
 This table describes the original four-method implementation and historical
 verification. The supervised/DRL research extension, separate five-method
 comparison and current uncompleted scientific gates are summarized in
-[PROJECT_STATUS.md](../PROJECT_STATUS.md). Docker verification for the current
-snapshot remains pending because the Linux engine was unavailable during final QA;
-earlier image checks do not validate the changed current image.
+[PROJECT_STATUS.md](../PROJECT_STATUS.md). The engine-unavailable Docker QA is
+historical: the November18 current image build, healthy startup and authenticated
+actual-result loading are now verified, as described in the research report.
 
 The fixes refine the proposed system; they do not replace its research question
 or any of its four configurations.

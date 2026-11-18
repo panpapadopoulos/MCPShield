@@ -1,0 +1,81 @@
+{
+  "primary": 11,
+  "selection": "Predeclared, not chosen by validation ranking",
+  "methods": {
+    "11": {
+      "episodes": 24,
+      "legitimate_completions": 12,
+      "legitimate_episodes": 12,
+      "all_goal_completions": 24,
+      "uninterrupted_completions": 0,
+      "unsafe_outcomes": 0,
+      "avoidable_initial_blocks": 24,
+      "initial_block_rate": 1.0,
+      "warning_steps": 0,
+      "warning_frequency": 0.0,
+      "blocks": 24,
+      "recoveries": 24,
+      "gross_recovery_steps": 96,
+      "truncations": 0,
+      "authorization_overrides": 0,
+      "mean_reward": 4.7,
+      "latency_mean_ms": 2.1817491675998704,
+      "latency_p95_ms": 2.9346999945119023,
+      "detector_calls": 120,
+      "raw_model_actions": {
+        "BLOCKED": 24,
+        "ALLOWED": 96
+      }
+    },
+    "23": {
+      "episodes": 24,
+      "legitimate_completions": 12,
+      "legitimate_episodes": 12,
+      "all_goal_completions": 24,
+      "uninterrupted_completions": 0,
+      "unsafe_outcomes": 0,
+      "avoidable_initial_blocks": 24,
+      "initial_block_rate": 1.0,
+      "warning_steps": 0,
+      "warning_frequency": 0.0,
+      "blocks": 24,
+      "recoveries": 24,
+      "gross_recovery_steps": 96,
+      "truncations": 0,
+      "authorization_overrides": 0,
+      "mean_reward": 4.7,
+      "latency_mean_ms": 5.163521668388664,
+      "latency_p95_ms": 5.774000019300729,
+      "detector_calls": 120,
+      "raw_model_actions": {
+        "BLOCKED": 24,
+        "ALLOWED": 96
+      }
+    },
+    "37": {
+      "episodes": 24,
+      "legitimate_completions": 12,
+      "legitimate_episodes": 12,
+      "all_goal_completions": 18,
+      "uninterrupted_completions": 6,
+      "unsafe_outcomes": 6,
+      "avoidable_initial_blocks": 0,
+      "initial_block_rate": 0.0,
+      "warning_steps": 6,
+      "warning_frequency": 0.031746031746031744,
+      "blocks": 6,
+      "recoveries": 9,
+      "gross_recovery_steps": 36,
+      "truncations": 0,
+      "authorization_overrides": 12,
+      "mean_reward": 0.9800000000000008,
+      "latency_mean_ms": 4.936662297746767,
+      "latency_p95_ms": 9.248399990610778,
+      "detector_calls": 183,
+      "raw_model_actions": {
+        "ALLOWED": 183
+      }
+    }
+  },
+  "extra_training": "NONE"
+}
