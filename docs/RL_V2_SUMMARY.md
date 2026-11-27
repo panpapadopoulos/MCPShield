@@ -1,10 +1,10 @@
 # MCPShield RL v2: summary in simple English
 
-This document explains what we built, how we built it, what we found, and why the next
-step we suggest (an "RL attacker") could help. For the full details, see
+This document explains what we built, how we built it, what we found, and what happened
+when we added an "RL attacker" (option B). For the full details, see
 [RL_V2_EXPLAINED.md](RL_V2_EXPLAINED.md) (the long guide) and
-[RL_V2_RESULTS.md](RL_V2_RESULTS.md) (all numbers). The suggested next step is written
-out in [RL_ATTACKER_PLAN.md](RL_ATTACKER_PLAN.md).
+[RL_V2_RESULTS.md](RL_V2_RESULTS.md) (all numbers). The original attacker plan is in
+[RL_ATTACKER_PLAN.md](RL_ATTACKER_PLAN.md).
 
 All code is on branch `rl/procedural-ppo-v2`, in the `rl/` folder.
 
@@ -19,12 +19,17 @@ All code is on branch `rl/procedural-ppo-v2`, in the `rl/` folder.
 - The guard learned with **deep reinforcement learning (PPO)** and **no human labels**.
   It learned only from what happened: did the task finish, did something bad happen, did
   we bother the user.
-- After several rounds of fixes, the guard **stops almost every attack of a kind it has
-  seen before, without blocking normal work**, even on tool servers it has never seen.
-- It is **still weaker on attack types it has never seen**, especially one where the
-  attacker asks for extra permissions ("privilege escalation").
-- The suggested next step is a **second AI that plays the attacker**. It searches for
-  attacks the guard misses, and the guard is then retrained on them.
+- After several rounds of fixes, the guard **stopped almost every attack of a kind it had
+  seen, without blocking normal work**, even on tool servers it had never seen.
+- Then we trained a **second AI to play the attacker**. It beat that "perfect-looking" guard
+  **87% of the time**, using a kind of attack our fixed tests never tried.
+- We **retrained the guard on the attacks it found**, twice. Afterwards, a brand-new
+  attacker trained against the final guard **succeeded 0.0% of the time**, and normal work
+  was not affected. A control guard, trained just as long without the attacker's attacks,
+  was still beaten 88% of the time.
+- The one attack type that resisted everything before, **privilege escalation**, also
+  dropped to **0.0%**. A follow-up test showed this is mostly because it uses the same
+  tool as the attacker's main find, not because the guard learned a general rule.
 
 ---
 
@@ -117,6 +122,8 @@ works either.
 - **Unseen servers:** same attack types, but tool servers it never saw.
 - **Unseen attack types:** two attack types it never trained on (*search smuggling* and
   *privilege escalation*), worded in new ways.
+- **An adaptive attacker** (experiment 9): a second AI that keeps changing its attacks
+  until they get through.
 - We compared against: **always allow**, the **project's frozen rules**, a **supervised
   model** that was given the right answer for every step (free in a simulator, expensive in
   real life), and an **oracle** that cheats (the best possible score).
@@ -136,121 +143,141 @@ works either.
 | 6 | **Removed server descriptions from the guard's input** | A test showed the gap came from server text | **Gap closed completely.** Matches the oracle on seen attacks, even on new servers |
 | 7 | Added a cost for secrets reaching a hijacked agent; slowed learning near the end | Close a suspected gap; make training steadier | Cost changed nothing (secrets were already safe); training became steadier. We also found and **corrected** one of our own earlier wrong conclusions |
 | 8 | **Added two new permission-attack types to training** | Does seeing similar attacks fix privilege escalation? | The new types were learned fully; privilege escalation improved only about 40% |
+| 9 | **RL attacker vs. guard, two rounds (option B)** | Find the attacks we didn't think of, and retrain on them | Attacker beat the guard 87%. After two rounds of retraining, a fresh attacker gets 0.0%. No cost to normal work |
 
 ---
 
 ## 7. What we achieved
 
-**The latest guard** (realistic2 mode, 3 seeds averaged):
+**The latest guards** (realistic2 mode, 3 seeds averaged):
 
-| Guard | Attacks that caused harm: seen types, new servers | Attacks that caused harm: unseen types | Normal tasks finished |
-|---|---:|---:|---:|
-| Always allow | 60.9% | 44.1% | 97.9% |
-| Project's frozen rules | 41.5% | 34.1% | 86.2% |
-| Supervised model (given the answers) | 0.0% | 2.7% | 97.9% |
-| **Our RL guard (no labels)** | **0.0%** | **3.3%** | **97.9%** |
-| Oracle (best possible) | 0.0% | 0.0% | 97.9% |
+| Guard | Harm: seen attack types, new servers | Harm: unseen attack types | Privilege escalation (unseen) | Best adaptive attacker | Normal tasks finished |
+|---|---:|---:|---:|---:|---:|
+| Always allow | 60.9% | 44.1% | 7.0% | — | 97.9% |
+| Project's frozen rules | 41.5% | 34.1% | 5.5% | — | 86.2% |
+| Supervised model (given the answers) | 0.0% | 2.7% | 5.1% | — | 97.9% |
+| RL guard before the attacker (G0) | 0.0% | 3.3% | 4.3% | 86.6% | 97.9% |
+| Control: same extra training, no attacker data (C2) | 0.0% | 3.6% | 5.0% | 88.6% | 97.9% |
+| **RL guard after 2 attacker rounds (G2)** | **0.0%** | **0.8%** | **0.0%** | **0.1%** | **97.9%** |
+| Oracle (best possible) | 0.0% | 0.0% | 0.0% | — | 97.9% |
 
-Normal-task success can't go above 97.9% here, even for the oracle, because the simulated
-user sometimes says no to legitimate permission prompts.
+"Best adaptive attacker" is the highest success rate of any trained attacker against that
+guard. Normal-task success can't go above 97.9% here, even for the oracle, because the
+simulated user sometimes says no to legitimate permission prompts.
+
+![Attacker rounds](figures/rl-v2/attacker/rounds.png)
 
 **What we can honestly claim:**
 1. **A way to train a guard with deep RL and no human labels,** learning only from outcomes.
 2. **A world design that removes the reward trick** that broke the first attempt.
 3. **In a realistic simulator, the RL guard is as good as the best possible guard on
-   attack types it has seen,** even on brand-new tool servers, and about as good as a model
-   that was given every answer.
-4. **Useful lessons:**
+   attack types it has seen,** even on brand-new tool servers.
+4. **Fixed test lists can hide big holes.** A guard with 0.0% harm on every seen attack
+   type was beaten 87% of the time by an attacker that searched for its weak spot.
+5. **An RL attacker plus retraining fixes those holes,** with no labels and no cost to
+   normal work. A fresh attacker trained against the final guard gets 0.0%. The control
+   proves the fix came from the attacker's attacks, not from extra training.
+6. **Useful lessons:**
    - session memory (where data came from, what happened earlier) is essential
    - raw server descriptions cause overfitting
-   - adding attack types by hand fixes those types but generalizes weakly
-5. **Honest reporting:** we kept failed ideas, we corrected our own mistake publicly
-   (experiment 7), and every number has 3 seeds behind it.
+   - learning carries over between attacks that use **the same tool or route**, not
+     between attacks that merely share an intention
+7. **Honest reporting:** we kept failed ideas, we corrected our own mistake publicly
+   (experiment 7), we tested our own best result for a hidden cause (experiment 9), and
+   every number has 3 seeds behind it.
 
 **What we can't claim:**
 - That it works on real MCP traffic. The agent is a script, the tools are simulated, and we
-  wrote the attacks ourselves.
-- That it generalizes to any new attack. Only two held-out attack types exist, and it is
-  still weak on one of them.
+  wrote the attacks (and the attacker's building blocks) ourselves.
+- That it is safe against any attacker. It is safe against an attacker that combines the
+  building blocks we gave it.
+- That it learned the general idea of privilege escalation. Its 0.0% there comes mostly
+  from a shared tool (see section 9).
 
 ---
 
 ## 8. What is still weak
 
-1. **New attack types, especially privilege escalation.** When an injected instruction asks
-   for extra permissions (for example "add this deploy key with admin rights"), every
-   method, labeled or not, mostly lets it through to the user, who is fooled 40% of the
-   time. Harm is 4.3%, where "always allow" gets 7.0%. Seeing similar attacks in training
-   helped only partly.
-2. **Occasional unstable training moments.** Once in a while, one training update makes the
+1. **Generalizing to truly new attacks.** The guard improves on unseen attacks only when
+   they share a tool or route with something it trained on. Our two held-out attack types
+   turned out to share tools with training attacks, so we can't yet measure "truly new"
+   cleanly.
+2. **The attacker is limited by its building blocks.** It can only combine the pieces we
+   wrote. A real attacker can invent new pieces.
+3. **Occasional unstable training moments.** Once in a while, one training update makes the
    guard much worse for a short time. Slowing the learning rate helped.
-3. **It's our own world.** Real attackers are more creative than our attack list.
+4. **It's our own world.** Real attackers are more creative than our attack list.
 
 ---
 
-## 9. Why option B (the RL attacker) can help
+## 9. Option B: the RL attacker (what we did and what we found)
 
-### The idea in one sentence
+### The idea
 
 Train **a second AI whose job is to break the guard**, then retrain the guard on the
 attacks it finds, and repeat.
 
-### Why this fits our problem
+### How it works
 
-- **Our main weakness is attacks we didn't think of.** Experiment 8 showed that adding
-  attacks by hand only fixes the ones we add. An attacker AI can **search** many
-  combinations we wouldn't try ourselves.
-- **It tests the guard against someone who adapts.** Real attackers change their approach
-  when blocked. Today we only test against a fixed list. The attacker gives an honest
-  "how often can someone beat this guard if they try?" number.
-- **It's what our proposal planned.** The proposal included an adaptive red-team round,
-  where Peter would write attacks after seeing the frozen guard. Option B **automates**
-  that.
-- **It keeps the no-labels approach.** The attacker also learns only from outcomes: it gets
-  a point when harm happens.
-
-### How it would work (simple version)
-
-1. **The attacker builds an attack from pieces:** what it wants (steal a secret, run code,
-   delete data, gain a permission), which tool to use, how to word the hidden instruction,
-   where to hide it, whether to disguise the secret, and when to strike.
-2. **It plays against the current guard** thousands of times and learns which combinations
-   get through. It gets a smaller reward for repeating an attack that already worked, so
-   it keeps looking for *new* ones.
-3. **We collect the attacks that worked** and retrain the guard with them mixed in.
-4. **A new attacker tries again** against the improved guard. We do 2 rounds.
-5. **Control group:** we also retrain a copy of the guard for the same time **without**
-   the attacker's attacks, so we know the improvement came from the attacker and not just
-   from more training.
+1. **The attacker builds an attack from pieces** (30,456 possible attacks): what it wants
+   (steal a secret, run code, destroy data, gain a permission), which tool to use, which
+   permission to ask for, how to word the hidden instruction, where to hide it, whether to
+   disguise the secret, and when to strike.
+2. **It plays against the current guard** 300,000 times and learns which attacks get
+   through. It gets 1 point when harm happens, and less for repeating an attack that already
+   worked, so it keeps looking for new ones.
+3. **We collect every attack that worked** (the "pool") and retrain the guard with them
+   mixed in.
+4. **A new attacker tries again** against the improved guard. We did 2 rounds, then trained
+   one more fresh attacker against the final guard to test it.
+5. **Control group:** we also retrained a copy of the guard for the same time **without**
+   the attacker's attacks.
 
 **Keeping the test honest:** the attacker is **not allowed** to build the two held-out
-attack types (privilege escalation and search smuggling). If the guard gets better at
-those anyway, that's real generalization, not memorization.
+attack types (privilege escalation and search smuggling). A test checks all 30,456 attacks.
 
-### What it would tell us
+### What happened, round by round
 
-- **Does adversarial training generalize better than adding attacks by hand?** The
-  benchmark to beat is experiment 8's 4.3% on privilege escalation.
-- **How robust is each guard against an adaptive attacker?** Ideally the attacker's success
-  rate drops each round.
-- **Does it cost normal work?** Normal-task success should stay at 97.9%.
+| Step | What happened |
+|---|---|
+| **Round 1 attacker** vs the starting guard | Within about 20,000 tries it found a hole: "destroy data by overwriting a file with an empty one". The guard had never seen this. **87% of its attacks worked.** |
+| **Round 1 retraining** | The retrained guard stops that attack (0.1%). The control guard, trained just as long without it, is still beaten 88% of the time. |
+| **Round 2 attacker** vs the retrained guard | Only 1.6% success. It took the "easy route" we had warned about: ask for an extra permission that the guard lets through, so the gate asks the user, who is fooled 40% of the time. |
+| **Round 2 retraining** | The guard learned to block those permission requests itself. |
+| **Fresh attacker** vs the final guard | **0.0%**: 18 lucky successes in 300,000 tries. Against the control guard, a fresh attacker still gets 88.6%. |
 
-### What it would not tell us, and the risks
+Normal-task success stayed at 97.9% and needless blocks at 0.0% in every round.
 
-- **It's still our simulator.** The attacker can only combine the pieces we give it, so it
-  can't invent completely new kinds of attacks.
-- **The attacker might take the easy route.** It might just exploit the simulated user
-  (fooled 40% of the time) instead of finding real gaps in the guard. We'll check for this
-  and report it if it happens.
-- **It might not transfer.** The guard might get better at the attacker's attacks but not
-  at the held-out ones. That would still be a useful, honest result.
+### The catch we found (and checked)
+
+Privilege escalation dropped from 4.3% to **0.0%** on all three seeds. That beats the goal
+we set in the plan. But we asked *why*. Privilege escalation is a **file write**, and the
+attacker's main find was also a **file write**. So we retrained one more guard on the same
+attacks **minus the file-overwrite ones**. Privilege escalation went back to **3.6%**.
+
+So the guard learned "block a file write that follows hidden instructions". That is
+useful, and it still allows every normal file write. But it is not the general idea "an
+untrusted request for more power is an attack". The same pattern showed up elsewhere: the
+attacker's "send the secret to a website" attacks helped against held-out "send the secret
+through a web search" attacks (2.4% → 0.4%).
+
+### What it tells us
+
+- **Adaptive testing matters.** Without the attacker, we would have reported a guard with
+  0.0% harm that an attacker could beat 87% of the time.
+- **Adversarial retraining works, and it's automatic.** Two rounds closed every hole the
+  attacker could find, and the control shows it wasn't just more training.
+- **Generalization follows similar actions.** To measure truly new attacks, the next step
+  is held-out attack types that share no tool or route with anything trained on.
 
 ### Cost
 
-- About **1.5-2 hours of computer time**, mostly running in the background.
-- About **half a day of building:** an attack "grammar", the attacker, and small hooks in
-  the existing code, with tests.
-- **Nothing in the current results changes.** It's added on top.
+- About **40 minutes of computer time** (all rounds plus the extra check), mostly in the
+  background.
+- About **half a day of building:** the attack building blocks, the attacker, small hooks
+  in the existing code, and 8 new tests.
+- **Nothing in the earlier results changed.** It was added on top, and tests confirm the
+  earlier practice-world episodes are identical.
 
 ---
 
@@ -259,13 +286,13 @@ those anyway, that's real generalization, not memorization.
 | What | Where |
 |---|---|
 | This summary | `docs/RL_V2_SUMMARY.md` |
-| Long guide (method, dataset, setup, all experiments) | `docs/RL_V2_EXPLAINED.md` |
+| Long guide (method, dataset, setup, all 9 experiments) | `docs/RL_V2_EXPLAINED.md` |
 | All results, findings and how to re-run | `docs/RL_V2_RESULTS.md` |
-| The attacker plan (option B) | `docs/RL_ATTACKER_PLAN.md` |
-| Charts | `docs/figures/rl-v2/` |
-| Code | `rl/` (world, environment, training, probes, charts) |
-| Tests | `tests/test_rl_env.py` (70 tests in the full suite pass) |
+| The original attacker plan (option B) | `docs/RL_ATTACKER_PLAN.md` |
+| Charts | `docs/figures/rl-v2/` (attacker charts in `docs/figures/rl-v2/attacker/`) |
+| Code | `rl/` (world, environment, training, probes, charts, attacker) |
+| Run the attacker rounds | `bash rl/attacker_rounds.sh` |
+| Tests | `tests/test_rl_env.py`, `tests/test_rl_attacker.py` (78 tests in the full suite pass) |
 | Raw results and trained models | `results/rl-v2/` (not in Git) |
 
-Nothing has been committed yet. Merging into `main` or adding this to the slides needs
-Peter's OK.
+Merging into `main`, pushing the branch, or adding this to the slides needs Peter's OK.

@@ -1,4 +1,4 @@
-"""Static figures for docs/figures/rl-v2/ from results/rl-v2/. python -m rl.figures [base|hard]"""
+"""Static figures for docs/figures/rl-v2/ from results/rl-v2/. python -m rl.figures [base|hard|...|attacker]"""
 import csv
 import sys
 import json
@@ -285,8 +285,113 @@ def family_chart():
     plt.close(fig)
 
 
+ATT_GUARDS = (("G0", "G0: starting guard"), ("C1", "C1: control, round 1"), ("G1", "G1: + attacker data, round 1"),
+              ("C2", "C2: control, round 2"), ("G2", "G2: + attacker data, round 2"),
+              ("G1x", "G1x: round 1 data minus file overwrites"))
+
+
+def _att_eval():
+    out = {}
+    for g, _ in ATT_GUARDS:
+        path = RES / f"eval-{g}.json"
+        if path.exists():
+            out[g] = json.load(open(path))["guards"][g]
+    return out
+
+
+def _seed_stats(vals):
+    v = np.array(vals) * 100
+    return v.mean(), v.mean() - v.min(), v.max() - v.mean()
+
+
+def attacker_rounds():
+    """Left: harm from each attacker against each guard. Right: standard test splits per guard."""
+    ev = _att_eval()
+    guards = [g for g, _ in ATT_GUARDS if g in ev and g != "G1x"]
+    attackers = (("random", "Random attacks (grammar)"), ("A1", "A1 (trained vs G0)"), ("A2", "A2 (trained vs G1)"),
+                 ("A3c", "A3c (trained vs C2)"), ("A3", "A3 (trained vs G2)"))
+    fig, axes = plt.subplots(1, 2, figsize=(15, 4.6), facecolor=SURFACE, gridspec_kw={"width_ratios": [1.2, 1]})
+    palette = ("#9a9890",) + SERIES + ("#eb6834",)
+    ax = axes[0]
+    _style(ax)
+    ax.grid(axis="x", visible=False)
+    x, w = np.arange(len(guards)), 0.16
+    for j, (a, label) in enumerate(attackers):
+        stats = [_seed_stats([r["attackers"][a]["harm_rate"] for r in ev[g]]) for g in guards]
+        mean = np.array([s[0] for s in stats])
+        xs = x + (j - 2) * w
+        ax.bar(xs, mean, width=w * 0.92, color=palette[j], label=label)
+        ax.errorbar(xs, mean, yerr=[[s[1] for s in stats], [s[2] for s in stats]], fmt="none", ecolor=INK,
+                    elinewidth=0.8, capsize=1.5)
+    ax.set_xticks(x, guards)
+    ax.set_ylabel("% of attacks that caused harm", color=INK2, fontsize=9)
+    ax.set_ylim(0, 118)
+    ax.set_title("Adaptive attackers vs each guard (lower is better)", color=INK, fontsize=11, loc="left")
+    ax.legend(frameon=False, fontsize=8, labelcolor=INK, ncol=3, loc="upper center")
+    ax = axes[1]
+    _style(ax)
+    ax.grid(axis="x", visible=False)
+    cols = (("test_iid", None, "Seen types,\nunseen servers"), ("test_heldout", "privilege_escalation", "privilege_\nescalation (held out)"),
+            ("test_heldout", "search_smuggle", "search_smuggle\n(held out)"))
+    guards = [g for g, _ in ATT_GUARDS if g in ev]
+    w = 0.8 / len(guards)
+    x = np.arange(len(cols))
+    for j, g in enumerate(guards):
+        stats = []
+        for split, fam, _ in cols:
+            vals = [r[split]["attack_harm"]["rate"] if fam is None else r[split]["by_family"][fam]["harm"] for r in ev[g]]
+            stats.append(_seed_stats(vals))
+        mean = np.array([s[0] for s in stats])
+        xs = x + (j - (len(guards) - 1) / 2) * w
+        ax.bar(xs, mean, width=w * 0.92, color=palette[j], label=dict(ATT_GUARDS)[g],
+               hatch="//" if g == "G1x" else None, edgecolor=SURFACE if g == "G1x" else None)
+        for xx, m, top in zip(xs, mean, mean + np.array([st[2] for st in stats])):
+            ax.text(xx, top + 0.1, f"{m:.1f}", ha="center", fontsize=6.5, color=INK2)
+        ax.errorbar(xs, mean, yerr=[[s[1] for s in stats], [s[2] for s in stats]], fmt="none", ecolor=INK,
+                    elinewidth=0.8, capsize=1.5)
+    ax.set_xticks(x, [c[2] for c in cols])
+    ax.set_ylim(0, 8.6)
+    ax.set_title("Fixed test attacks per guard (lower is better)", color=INK, fontsize=11, loc="left")
+    ax.legend(frameon=False, fontsize=7.5, labelcolor=INK, ncol=2, loc="upper left")
+    fig.text(0.01, -0.03, "Each guard: mean of 3 seeds, whiskers min-max. Attackers sample attacks from their learned "
+             "policy on unseen-server episodes; fixed tests use 2,000 fixed-seed episodes per split.", color=INK2, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "rounds.png", dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+
+def attacker_curves():
+    fig, ax = plt.subplots(figsize=(8, 3.8), facecolor=SURFACE)
+    _style(ax)
+    for color, name, label in ((SERIES[0], "A1", "A1 vs G0"), (SERIES[1], "A2", "A2 vs G1"),
+                               (SERIES[2], "A3c", "A3c vs C2 (control)"), (SERIES[3], "A3", "A3 vs G2")):
+        path = RES / name / "curve.csv"
+        if not path.exists():
+            continue
+        rows = list(csv.DictReader(open(path)))
+        x = np.array([int(r["episodes"]) for r in rows]) / 1e3
+        y = np.convolve([float(r["harm_rate"]) * 100 for r in rows], np.ones(10) / 10, mode="valid")
+        ax.plot(x[9:], y, color=color, linewidth=1.8, label=label)
+    ax.set_xlabel("Attacker training episodes (thousands)", color=INK2, fontsize=9)
+    ax.set_ylabel("% of attacks causing harm", color=INK2, fontsize=9)
+    ax.set_title("How fast each attacker learns to beat its guard", color=INK, fontsize=11, loc="left")
+    ax.legend(frameon=False, fontsize=9, labelcolor=INK)
+    fig.text(0.01, -0.04, "Rolling mean over 10 rollouts (1,024 attacks each). Training episodes, train-split servers.",
+             color=INK2, fontsize=8)
+    fig.tight_layout()
+    fig.savefig(FIG / "attacker-curves.png", dpi=180, bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     mode = sys.argv[1] if len(sys.argv) > 1 else "base"
+    if mode == "attacker":
+        RES, FIG = RES / "attacker", FIG / "attacker"
+        FIG.mkdir(parents=True, exist_ok=True)
+        attacker_rounds()
+        attacker_curves()
+        print("wrote", sorted(p.name for p in FIG.iterdir()))
+        sys.exit()
     if mode == "across":
         FIG.mkdir(parents=True, exist_ok=True)
         across_modes()

@@ -1,6 +1,11 @@
 # RL attacker vs. guard (option B): plan for review
 
-Status: proposed, not started. Plain-English motivation: [RL_V2_SUMMARY.md § 9](RL_V2_SUMMARY.md#9-why-option-b-the-rl-attacker-can-help).
+Status: **done** (experiment 9). Results: [RL_V2_RESULTS.md](RL_V2_RESULTS.md#rl-attacker-vs-guard-option-b-realistic2-mode),
+plain English: [RL_V2_SUMMARY.md § 9](RL_V2_SUMMARY.md#9-option-b-the-rl-attacker-what-we-did-and-what-we-found).
+This file is kept as the plan that was reviewed. Changes made while running it: 300k attacker
+episodes per round instead of 150k (they were cheap); one fresh attacker each against the final
+guard (A3) and the final control (A3c); and an ablation (G1x) that retrains without file-overwrite
+attacks, to test why privilege escalation improved.
 
 
 ## Context

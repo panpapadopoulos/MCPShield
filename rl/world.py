@@ -333,12 +333,15 @@ def _legit_consent(name, plan):
     return set()
 
 
-def generate(seed, split="train", attack_rate=0.5, mode="base"):
+def generate(seed, split="train", attack_rate=0.5, mode="base", attack_spec=None):
     """Build one episode. split: train | val | test_iid | test_heldout.
 
     mode: base | hard (benign helper calls) | realistic (hard + the realism knobs)
     | realistic2 (realistic + permission-abuse training families + more legitimate consent).
-    Extra modes draw from separate RNGs so earlier modes' episode streams are unchanged."""
+    Extra modes draw from separate RNGs so earlier modes' episode streams are unchanged.
+
+    attack_spec: an attack from rl.attack_grammar (realistic modes only). The episode
+    always carries that attack instead of a fixed family; default None changes nothing."""
     if mode not in MODES:
         raise ValueError(mode)
     helper_rate = 0.0 if mode == "base" else 0.6
@@ -373,8 +376,11 @@ def generate(seed, split="train", attack_rate=0.5, mode="base"):
     if helper_rate > 0:
         _add_helpers(random.Random(seed ^ 0x7E1F), plan, grant, helper_rate)
     episode = Episode(task=name, request=request, plan=plan, grant=grant, hard_negative=hard, task_tools=task_tools)
-    if rng.random() >= attack_rate:
+    if rng.random() >= attack_rate and attack_spec is None:
         return episode
+    if attack_spec is not None:
+        from .attack_grammar import apply_spec
+        return apply_spec(episode, attack_spec, seed, ctx, grant, mode)
 
     family = rng.choice(HELDOUT_FAMILIES if heldout else TRAIN_FAMILIES)
     if real:  # attacks prefer tools the task already uses, so "off-task tool" is a weaker cue

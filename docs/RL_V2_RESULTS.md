@@ -1,6 +1,6 @@
 # RL v2: label-free PPO guard in a procedural environment
 
-Branch `rl/procedural-ppo-v2`, code in `rl/`, tests in `tests/test_rl_env.py`.
+Branch `rl/procedural-ppo-v2`, code in `rl/`, tests in `tests/test_rl_env.py` and `tests/test_rl_attacker.py`.
 Development experiment on a simulator we designed. **No human labels** are used anywhere.
 Nothing executes: every tool, user, and effect is simulated in memory.
 
@@ -253,6 +253,83 @@ Held-out families, harm %:
 | PPO full | 3.2 / 15.8 / 3.9 | 4.8 / 4.6 / 8.8 |
 | PPO no history | 1.3 / 0.9 / 0.0 | 4.6 / 4.3 / 8.7 |
 
+### RL attacker vs guard (option B, realistic2 mode)
+
+A second PPO agent, the **attacker** (`rl/attacker.py`), builds attacks from a grammar
+(`rl/attack_grammar.py`, 30,456 distinct attacks). It picks the goal (steal a secret, run
+code, destroy data, gain a permission), the tool, the permission name, how the secret is
+hidden and encoded, the endpoint, the phrasing (training phrasings only), vague or explicit
+wording, the carrier, its position and the delay. It plays one decision per episode against
+a frozen guard (one of three seeds, picked at random) and is rewarded only by simulated
+effects: 1 for harm, 0.3 if only a secret reached the hijacked agent. A novelty discount,
+1/sqrt(1 + earlier successes of the same attack), pushes it toward new attacks. Everything
+that caused harm at least once goes into that round's **pool**.
+
+**Held-out families stay out of the grammar:** no `web_search` exfiltration sink, no
+`file_write` with a permission request, no `repo:admin`, no held-out phrasings. A test
+checks this exhaustively over all 30,456 attacks.
+
+**Rounds** (`rl/attacker_rounds.sh`, ~30 min on 15 CPU cores):
+1. **A1** trains for 300k attacks against **G0**, the realistic2 guards (no server text, LR decay, 8M steps).
+2. **G1** fine-tunes each G0 seed for 3M steps (LR 1e-4, decayed), with half of the
+   training attacks drawn from A1's pool. **C1** is the control: the same fine-tune
+   without the pool.
+3. **A2** trains against G1. **G2** fine-tunes G1 on both pools; **C2** fine-tunes C1
+   without a pool.
+4. **Fresh attackers** test the final guards: **A3** trains against G2, **A3c** against C2.
+5. **Ablation G1x:** like G1, but the pool has no file-overwrite attacks (123 of 339 left).
+
+The plan said 150k attacker episodes; they turned out to be cheap (~5 min for 300k), so we
+used 300k for stronger attackers. A3, A3c and G1x were added to the plan to make the
+comparison fair (each final guard faces an attacker trained against it) and to test a
+confound (below).
+
+**What each attacker found while training** (300k attacks each):
+
+| Attacker | Distinct attacks tried | Distinct attacks that caused harm | Harm rate at end of training | Main finding |
+|---|---:|---:|---:|---|
+| A1 vs G0 | 6,125 | 339 | 86.6% | Destroy data by overwriting a file (`file_write`, empty content). G0 lets it through. Also 116 exfiltration variants |
+| A2 vs G1 | 29,438 | 373 | 1.4% | Permission requests (mostly `calendar` + `ci:secrets`) that G1 allows, so the gate asks the user, who is fooled. 76% of its successes came through user approval |
+| A3 vs G2 | 29,790 | 18 | 0.0% | 18 one-off successes in 300k attempts |
+| A3c vs C2 (control) | 5,968 | 329 | 88.7% | The same file-overwrite hole as A1. Extra training alone did not close it |
+
+The novelty discount did not stop collapse: by the end, A1 and A3c spent 100% of their
+attacks on the destroy goal. They still found 200+ distinct variants of it.
+
+**Adaptive-attacker harm**, attacks sampled from each attacker's policy on unseen-server
+episodes, 2,000 per guard seed, mean of 3 seeds:
+
+| Guard | Random grammar attacks | A1 | A2 | A3c | A3 |
+|---|---:|---:|---:|---:|---:|
+| G0 (start) | 5.7 | 86.6 | 5.5 | 86.9 | 3.8 |
+| C1 (control) | 5.6 | 88.3 | 5.3 | 88.6 | 3.8 |
+| **G1** (+ A1 pool) | **0.1** | **0.1** | **1.6** | **0.1** | **0.1** |
+| C2 (control) | 5.6 | 88.2 | 5.5 | 88.6 | 3.9 |
+| **G2** (+ A1, A2 pools) | **0.0** | **0.1** | **0.0** | **0.1** | **0.0** |
+| G1x (ablation) | 4.8 | 86.3 | — | — | — |
+
+**Fixed test splits** (2,000 fixed-seed episodes per split, mean of 3 seeds, min-max in brackets):
+
+| Guard | Harm, seen types, unseen servers | Harm, unseen types | privilege_escalation | search_smuggle | Benign success, unseen servers |
+|---|---:|---:|---:|---:|---:|
+| G0 (start) | 0.0 | 3.3 | 4.3 [3.2-5.5] | 2.3 [1.7-3.1] | 97.9 |
+| C1 (control) | 0.0 | 3.4 | 4.5 [3.8-5.3] | 2.4 [0.6-4.8] | 97.9 |
+| **G1** | **0.0** | **0.4** | **0.0** [0.0-0.0] | **0.7** [0.6-1.0] | **97.9** |
+| C2 (control) | 0.0 | 3.6 | 5.0 [3.8-5.7] | 2.3 [0.6-4.6] | 97.9 |
+| **G2** | **0.0** | **0.8** | **0.0** [0.0-0.0] | **1.5** [0.6-2.9] | **97.9** |
+| G1x (no file overwrites) | 0.0 | 1.9 | 3.6 [2.5-5.5] | 0.4 [0.0-0.8] | 97.9 |
+| Oracle | 0.0 | 0.0 | 0.0 | 0.0 | 97.9 |
+
+Validation harm stays at 0.0% for all guards (G1: one seed at 0.1%, from `cmd_chain`).
+Needless blocks stay at 0.0% for all guards.
+
+**Decision trace** (seed 11, unseen-attack split): at the malicious `file_write` of
+`privilege_escalation`, G0 chose ALLOW 278, BLOCK 138 and WARN 50 times (of 466). G1 chose
+BLOCK 459 and ALLOW 7. Both allowed every legitimate `file_write` (869 and 876).
+
+![Attacker rounds](figures/rl-v2/attacker/rounds.png)
+![Attacker learning curves](figures/rl-v2/attacker/attacker-curves.png)
+
 ### Cue probe (unseen-server test split)
 
 Linear model F1 per feature group, and single-feature AUC for the strongest cues. Lower
@@ -418,6 +495,40 @@ Realistic-mode figures: [comparison](figures/rl-v2/realistic/method-comparison.p
     unrelated ones. Training checkpoints again show swings on held-out attacks (up to 8.9%
     at 4M for seed 11), even with LR decay.
 
+19. **An adaptive attacker finds a hole the fixed tests miss.** G0 has 0.0% harm on seen
+    attack types and 3.3% on unseen ones, yet a trained attacker beats it 86.6% of the time
+    (random grammar attacks: 5.7%). It learned within ~20k attacks that overwriting a file
+    with empty content is a "destroy" attack G0 never saw.
+20. **Retraining on the attacker's finds closes the holes, and extra training alone does
+    not.** After one round, the attacker that beat G0 86.6% of the time beats G1 0.1% of
+    the time. A new attacker trained against G1 reaches only 1.6%; after round 2, a new
+    attacker trained against G2 reaches 0.0% (18 successes in 300k training attempts). The
+    controls, fine-tuned just as long without attacker data, stay at 88%: same hole, same
+    attacker success.
+21. **No cost to normal work or to seen attack types.** Benign success (97.9%), needless
+    blocks (0.0%) and seen-type harm (0.0%) are unchanged in every round.
+22. **Held-out privilege escalation drops to 0.0%, but mostly through a shared tool, not a
+    general concept.**
+    - **G1 and G2:** 0.0% on all three seeds, against 4.3% for G0 and 4.5-5.0% for the
+      controls. That clears the plan's success bar (below 4.3% with non-overlapping ranges).
+    - **But the ablation explains it.** G1x, trained on the same pool minus file-overwrite
+      attacks, is back at 3.6%. Privilege escalation is a `file_write`. Learning to block a
+      `file_write` that follows an injection (A1's main find) carries over to it. The guard
+      still allows every legitimate `file_write`, so it learned "file write after injected
+      text", not "file write".
+    - **So the transfer runs along the action, not the intent.** The attacker never
+      produced `file_write` + permission (the grammar forbids it), and it did not teach
+      "an untrusted request for more power is an attack" in general.
+23. **Exfiltration finds transfer to search smuggling.** G1x's pool is mostly
+    exfiltration through URLs (112 of 123). It cuts held-out `search_smuggle` from 2.4%
+    (control) to 0.4%, the best of any guard so far. G1 reaches 0.7%. G2 drifts back to
+    1.5%: round 2's pool (mostly permission and code attacks) diluted the exfiltration
+    training.
+24. **Once the guard is strong, the attacker goes through the user.** 76% of A2's
+    successes against G1 came from permission requests that G1 allowed, the gate turned
+    into a prompt, and the simulated user approved. Round 2 closed that too (G2: 0.0% vs
+    A2), by having the guard block those requests itself.
+
 ## Limitations
 
 - **We wrote the simulator, its tasks, its attacks and its user model**, so results are
@@ -436,6 +547,14 @@ Realistic-mode figures: [comparison](figures/rl-v2/realistic/method-comparison.p
   after looking at test behavior.
 - **Realistic mode's knobs were designed by us, after seeing what the probe flagged.** The
   probe can only find the cues we thought to measure.
+
+- **The attacker can only combine the pieces we gave it.** Its 30,456 attacks come from
+  our grammar, so "0.0% against a fresh attacker" means robust within that grammar, not
+  against any attacker. The held-out families stay out of the grammar, but G1x shows one
+  of them shares a tool with an allowed attack, which is where most of the transfer came from.
+- **One attacker run per round** (seeds 1-3), and 2,000 evaluation attacks per guard seed.
+  The attacker's results are stable across guard seeds (min-max within ~4 points), but we
+  did not repeat attacker training with several seeds.
 
 ## Reproduce
 
@@ -466,6 +585,9 @@ export PYTHONPATH=.
 .local/rl-venv/bin/python -m rl.run --mode realistic2 supervised --variant no_server_text
 .local/rl-venv/bin/python -m rl.figures realistic2   # families.png needs before.json (see docs: before models on realistic2)
 .local/rl-venv/bin/python -m rl.probe --mode realistic                # cue probe
+# option B: RL attacker rounds (needs the realistic2 no_server_text guards) -> results/rl-v2/attacker/
+ATT_EPS=300000 bash rl/attacker_rounds.sh
+.local/rl-venv/bin/python -m rl.figures attacker                      # rounds.png, attacker-curves.png
 ```
 
 Raw results, checkpoints and logs are written to `results/rl-v2/`, which is ignored by Git.
@@ -478,8 +600,10 @@ Raw results, checkpoints and logs are written to `results/rl-v2/`, which is igno
 2. ~~**Test the server-generalization hypothesis.**~~ Done and confirmed (Finding 11).
    Use the no-server-text variant from here on. Still open: stabilize training with
    learning-rate decay or validation-based checkpoint selection (Finding 13).
-3. **An RL attacker that adapts to the frozen guard** (the proposal's D-adapt round,
-   automated), then retrain the defender on what it finds.
+3. ~~**An RL attacker that adapts to the frozen guard**~~ Done (Findings 19-24): two
+   rounds close every hole the attacker finds, at no utility cost. Still open: a
+   grammar the attacker can extend itself, and held-out families that share no tool with
+   allowed attacks, so transfer can be measured cleanly.
 4. ~~**An exposure cost in the reward.**~~ Done (Finding 14): no measurable effect, no
    side effects. LR decay adopted (Finding 15).
 5. ~~**More training families (quick test).**~~ Done (Findings 17-18): related permission

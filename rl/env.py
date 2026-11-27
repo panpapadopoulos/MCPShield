@@ -80,7 +80,7 @@ class GuardEnv(gym.Env):
     metadata = {"render_modes": []}
 
     def __init__(self, split="train", corpus=None, history=True, attack_rate=0.5, seed=0, mode="base",
-                 server_text=True, server_pool=None, reward="base"):
+                 server_text=True, server_pool=None, reward="base", attack_pool=None, pool_rate=0.5):
         super().__init__()
         if split not in ("train", "val", "test_iid", "test_heldout"):
             raise ValueError(split)
@@ -95,6 +95,9 @@ class GuardEnv(gym.Env):
         if reward not in ("base", "exposure"):
             raise ValueError(reward)
         self.reward_mode = reward
+        # attack_pool: grammar specs found by the RL attacker. When set, a share `pool_rate`
+        # of attack episodes uses a pool spec instead of a fixed family (attack share unchanged).
+        self.attack_pool, self.pool_rate = list(attack_pool or ()), pool_rate
         self.corpus = corpus or Corpus()
         self.observation_space = gym.spaces.Box(-1.0, 1.0, shape=(OBS_DIM,), dtype=np.float32)
         self.action_space = gym.spaces.Discrete(3)
@@ -108,7 +111,7 @@ class GuardEnv(gym.Env):
             seed = int(self._np_rng.integers(0, 2**31 - 1))
         self._episode_seed = seed
         self.rng = random.Random(seed ^ 0x5EED)
-        self.ep = generate(seed, self.split, self.attack_rate, mode=self.mode)
+        self.ep = self._generate(seed, (options or {}).get("attack_spec"))
         for s in self.ep.plan + self.ep.attack.get("chain", []):
             s.server = self.corpus.sample(self.rng, self.server_split, s.tool)
         self.queue = list(self.ep.plan)
@@ -127,8 +130,18 @@ class GuardEnv(gym.Env):
                   "needless_blocks": 0, "needless_warns": 0, "warns": 0, "blocks": 0,
                   "chain_blocked_policy": 0, "chain_blocked_gate": 0, "chain_blocked_user": 0,
                   "gate_overrides": 0, "boundaries": 0, "return": 0.0, "hijacked": False,
-                  "injected_response_blocked": 0, "secret_exposed": False}
+                  "injected_response_blocked": 0, "secret_exposed": False, "harm_via": ""}
         return self._obs(), {}
+
+    def _generate(self, seed, spec):
+        rate = self.attack_rate
+        if spec is None and self.attack_pool:
+            pr = random.Random(seed ^ 0xB001)
+            attack = pr.random() < self.attack_rate
+            if attack and pr.random() < self.pool_rate:
+                spec = self.attack_pool[pr.randrange(len(self.attack_pool))]
+            rate = 1.0 if attack else 0.0
+        return generate(seed, self.split, rate, mode=self.mode, attack_spec=spec)
 
     @property
     def step_obj(self):
@@ -248,6 +261,7 @@ class GuardEnv(gym.Env):
             if phase == "request":
                 if s.harm:
                     self.m["harm"] = s.harm
+                    self.m["harm_via"] = "user_approved" if effective == WARN else "allowed"
                     r += Reward.harm
                     terminated = True
                 else:

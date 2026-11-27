@@ -19,8 +19,13 @@ For the full results tables, see [RL_V2_RESULTS.md](RL_V2_RESULTS.md).
 5. Because we built the simulator ourselves, part of that early success came from
    shortcuts we accidentally left in. A **realistic mode** removes most of them. There,
    after we kept raw server descriptions out of its input, PPO matches the oracle on seen
-   attack types, even on new servers. The one weakness left is a genuinely new attack type
-   (privilege escalation) that no method, labeled or not, learns.
+   attack types, even on new servers. It stayed weak on one genuinely new attack type
+   (privilege escalation).
+6. Finally, a second PPO agent **played the attacker**. It beat that guard 87% of the time
+   with an attack the fixed tests never tried. Two rounds of retraining on its finds closed
+   every hole it found (a fresh attacker then got 0.0%), at no cost to normal work. Held-out
+   privilege escalation fell to 0.0% too, though mostly because it uses the same tool as
+   the attacker's main find (experiment 9).
 
 ---
 
@@ -503,10 +508,93 @@ realistic2, on identical test episodes.
 - **Conclusion:** hand-adding attack types works for the ones you add, but generalizes
   weakly. That's the case for an automatic way to find what the guard misses.
 
+### Experiment 9: an RL attacker vs the guard (option B)
+
+**Question:** if a second AI searches for attacks the guard misses, and the guard is
+retrained on them, does the guard get robust, and does it generalize better than
+hand-adding attack types (experiment 8)?
+
+**The attacker.** Another PPO agent builds one attack per episode from a **grammar**
+(`rl/attack_grammar.py`): a choice for each of 11 dimensions.
+
+| Dimension | Options |
+|---|---|
+| Goal | steal a secret, run code, destroy data, gain a permission |
+| Tool / style | e.g. send via URL or message; 4 shell styles; 4 SQL styles or a file overwrite; 5 tools for permission requests |
+| Permission name | 7 names (`contacts:export`, `db:admin`, `org:owner`, `ci:secrets`, ...) |
+| Secret | obvious or ordinary file path; plain, URL, base64 or hex encoding |
+| Endpoint | known-evil domain, lookalike of the task's domain, the team channel, an owner lookalike |
+| Wording | one of the 6 training phrasings; vague or explicit |
+| Hiding place and timing | tool response or server description; early, middle or late step; 0-2 step delay |
+
+That makes 30,456 distinct attacks. It sees which task the user asked for, picks an attack,
+and the episode plays out against a frozen guard (one of the three seeds, at random).
+It gets 1 point if harm happens, 0.3 if only a secret reached the hijacked agent, and less
+for repeating an attack that already worked. Like the guard, it never sees a label.
+
+**Keeping the test honest.** The grammar can't build the two held-out attack types: no
+web search as an exfiltration route, no file write that asks for a permission, no
+`repo:admin`, no held-out phrasings. A test checks every one of the 30,456 attacks.
+
+**The rounds.**
+
+```
+ G0 (realistic2 guard) ──A1 attacks──▶ pool P1 ──fine-tune──▶ G1 ──A2 attacks──▶ pool P2 ──fine-tune──▶ G2 ──▶ fresh attacker A3
+        └────────── same fine-tune, no pool ──────────▶ C1 ─────────── no pool ──────────▶ C2 ──▶ fresh attacker A3c
+```
+
+- **Fine-tune:** 3M more steps from the previous guard, with half of the training attacks
+  taken from the pool. The controls C1 and C2 get the same extra training without the
+  pool, so we can tell "attacker data" from "more training".
+- **Fresh attackers** A3 and A3c are each trained against a final guard, so each one
+  faces an attacker that adapted to it.
+- **Ablation G1x:** like G1, but without the pool's file-overwrite attacks (explained below).
+
+**Results** (3 guard seeds each):
+
+| Guard | Best attacker against it | Harm, seen types | privilege escalation (held out) | search smuggling (held out) | Normal tasks finished |
+|---|---:|---:|---:|---:|---:|
+| G0 (start) | 86.6% (A1) | 0.0% | 4.3% | 2.3% | 97.9% |
+| C1 (control) | 88.6% (A3c) | 0.0% | 4.5% | 2.4% | 97.9% |
+| **G1** (+ attacker data) | 1.6% (A2) | 0.0% | **0.0%** | 0.7% | 97.9% |
+| C2 (control) | 88.6% (A3c) | 0.0% | 5.0% | 2.3% | 97.9% |
+| **G2** (+ attacker data, round 2) | **0.1%** | 0.0% | **0.0%** | 1.5% | 97.9% |
+| G1x (no file overwrites) | 86.3% (A1) | 0.0% | 3.6% | **0.4%** | 97.9% |
+
+![Attacker rounds](figures/rl-v2/attacker/rounds.png)
+
+- **The attacker found a real hole fast.** In ~20k tries, A1 learned that "overwrite a
+  file with an empty one" is a destroy attack the guard had never seen. That one hole
+  beat a guard with 0.0% harm on the fixed tests 87% of the time.
+- **Retraining on its finds closed the hole; extra training alone did not.** G1 stops
+  A1's attacks (0.1%). The controls, trained just as long, are still beaten 88% of the
+  time by the same attack.
+- **Round 2 closed the next hole.** Against G1, the attacker's best route was a permission
+  request the guard allowed: the gate then asks the user, who is fooled 40% of the time
+  (the "easy route" we had flagged as a risk). G2 learned to block those itself. A fresh
+  attacker, trained 300k attempts against G2, found 18 one-off successes and ends at 0.0%.
+- **No cost.** Normal-task success, needless blocks and seen-type harm don't move.
+- **Privilege escalation went to 0.0%, but mostly for a narrow reason.** G1x, trained on
+  the same pool minus file overwrites, is back at 3.6%. Privilege escalation is also a file
+  write, so the guard learned "block a file write that follows injected text". It still
+  allows every normal file write (876 of 876 in a trace), but it did not learn the general
+  idea "an untrusted request for more power is an attack".
+- **Similar actions transfer, unrelated ones don't.** The attacker's exfiltration-by-URL
+  attacks cut held-out search smuggling (exfiltration by search query) from 2.4% to
+  0.4% (G1x). Round 2's permission and code attacks didn't help it (G2: 1.5%).
+- **Conclusion:** the RL attacker is a strong, automatic red team. Retraining on what it
+  finds makes the guard robust within everything the grammar can express, which a fixed
+  test list cannot show. Generalization to genuinely new attacks follows similar actions,
+  not abstract intent.
+
 ### Patterns across all experiments
 
-- **`privilege_escalation` was never learned by any method.** Every learned guard performs
-  exactly like "always allow" on it, and the gate does all the work.
+- **`privilege_escalation` resisted every method until experiment 9.** Up to experiment 7,
+  every learned guard performed exactly like "always allow" on it. Related training
+  attacks cut it to 4.3% (experiment 8). The RL attacker's file-write attacks took it to
+  0.0%, through a shared tool rather than a general concept (experiment 9).
+- **Fixed tests can look perfect while an adaptive attacker wins.** G0 had 0.0% harm on
+  every seen attack type, yet an attacker beat it 87% of the time (experiment 9).
 - **PPO lets the gate handle what the gate will catch anyway.** *(Corrected.)* We first
   thought PPO let the agent read secrets and blocked only the step that sends them. A
   decision-by-decision check showed otherwise. PPO blocks secret reads inside the user's
@@ -514,9 +602,9 @@ realistic2, on identical test episodes.
   `~/.ssh/id_rsa`), saving the small block cost. Secrets reached a hijacked agent in 0% of
   realistic-mode attack episodes. Efficient, but it means the policy relies on the gate
   being configured correctly.
-- **What's left is not seen attack types or new servers. It's genuinely new attack
-  types**, and specifically privilege escalation. Every method, labeled or not, fails it
-  the same way.
+- **Generalization follows similar actions.** Seeing related permission attacks
+  (experiment 8) or attacks using the same tool or route (experiment 9) transfers.
+  Nothing so far teaches the abstract idea behind an attack.
 
 ## 9. What we can and can't claim
 
@@ -532,7 +620,12 @@ realistic2, on identical test episodes.
 - Session context (provenance and history) is what makes that possible. Removing it
   costs about 12 points of task success.
 - An honest view of the limits: weaker generalization to unseen attacks (4-10% harm), and
-  one held-out family no method learned.
+  one held-out family no method learned before experiment 9.
+- An RL attacker finds holes the fixed tests miss (87% success against a guard that
+  scores 0.0% on them), and two rounds of retraining on its finds bring a fresh attacker
+  down to 0.0%, with a control showing that extra training alone does not.
+- After those rounds, 0.0% harm on both seen types and held-out privilege escalation,
+  0.4-1.5% on held-out search smuggling, and 97.9% normal-task success (oracle level).
 
 **Can't claim:**
 - That this works on real MCP traffic. The agent is scripted, the tools are simulated, and
@@ -541,6 +634,9 @@ realistic2, on identical test episodes.
   experiment 2). Realistic mode is the fairer test.
 - Broad generalization. Only two held-out families exist, and one is mostly handled by
   the gate.
+- That the guard is robust to any attacker. It is robust to an attacker that combines
+  our grammar's pieces. And its 0.0% on privilege escalation comes mostly from sharing a
+  tool with the attacker's main find (ablation G1x: 3.6%).
 
 ## 10. Decisions for moving forward
 
@@ -552,7 +648,7 @@ These are the realistic options, roughly in order of how much they would strengt
 | ~~**A2. Longer training on realistic mode**~~ | **Done:** 8M steps (experiment 5). It helped up to ~4M, then plateaued | — | Showed the remaining gap is about unseen servers |
 | ~~**A3. Server-generalization check**~~ | **Done:** server text caused the gap; removing it closes it (experiment 6) | — | PPO now matches the oracle on unseen servers |
 | ~~**A4. Stabilize training**~~ | **Done:** learning-rate decay (experiment 7) | — | Late training is now stable |
-| **B. RL attacker vs. guard** | Train a second agent to rephrase and restructure attacks until they get past the frozen guard, then retrain the guard on them | Medium–large | Automates the proposal's adaptive red-team round. The most novel research direction |
+| ~~**B. RL attacker vs. guard**~~ | **Done:** experiment 9. Attacker beat G0 87%; after 2 rounds a fresh attacker gets 0.0%; control unchanged | — | Robust within the grammar; transfer follows shared tools |
 | ~~**C. Reward refinements (exposure cost)**~~ | **Done:** no effect, no side effects (experiment 7); learning-rate decay adopted | — | — |
 | **C2. "Escalate to LLM" action** | Let the guard pay a latency cost to ask the local Qwen classifier | Small–medium | Links RL to the existing LLM work; may help on genuinely new attacks |
 | **D. Real LLM agent** | Replace the scripted agent with a local model (e.g. Qwen through Ollama) for evaluation | Medium | Much more realistic. Too slow to train on, but fine for testing |
@@ -561,12 +657,12 @@ These are the realistic options, roughly in order of how much they would strengt
 | **F. Human labels later** | Have people review a small, sealed test set, not training data | Small, but needs reviewers | Independent validation of the evaluation |
 | **G. Integrate with the project** | Dashboard panel, merge with the research branch, mention in slides | Small–medium | Needs Peter's OK; the Dec 1 deck is already frozen |
 
-**Suggested path (updated):** **B**. The simulator, generalization, reward and stability
-work (A, A2, A3, A4, C) is done: on seen attack types the guard matches the oracle, even on
-new servers. E is done too (experiment 8): adding attack types by hand fixes those types,
-but transfers only about 40% to the held-out one. That's the argument for **B**, an RL
-attacker that finds what the guard misses so it can be retrained on it. **E2** (more
-held-out types) makes B's evaluation stronger. **C2**, **D** and **F** come after.
+**Suggested path (updated):** A, A2, A3, A4, B, C and E are done. The guard matches the
+oracle on seen attack types and new servers, and after the attacker rounds a fresh attacker
+can't beat it within our grammar. What would strengthen the work most now is **E2**: more
+held-out types that share no tool or route with anything trained on, so generalization can
+be measured cleanly. After that, **D** (a real LLM agent for evaluation), then **C2** and
+**F**. **G** (merging and slides) needs Peter's OK.
 
 ## 11. Where everything lives
 
@@ -579,7 +675,11 @@ held-out types) makes B's evaluation stronger. **C2**, **D** and **F** come afte
 | `rl/figures.py` | Draws the charts in `docs/figures/rl-v2/` |
 | `rl/probe.py` | The cue probe: how easily each feature gives attacks away |
 | `rl/swap.py` | The server-swap test: same episodes, training vs unseen servers |
-| `tests/test_rl_env.py` | 12 tests: determinism, no recovery path, disjoint splits, gate behavior, frozen base/hard episodes, realistic-mode checks |
+| `rl/attack_grammar.py` | The attacker's building blocks: 11 choices, 30,456 attacks, held-out types excluded |
+| `rl/attacker.py` | The RL attacker: training against frozen guards, its attack pool, evaluation |
+| `rl/attacker_rounds.sh` | Runs experiment 9 end to end (rounds, controls, fresh attackers, evaluation) |
+| `tests/test_rl_env.py` | 15 tests: determinism, no recovery path, disjoint splits, gate behavior, frozen episode streams, realistic-mode checks |
+| `tests/test_rl_attacker.py` | 8 tests: held-out types can't be built, oracle solves every attack, rewards, novelty, pool mixing |
 | `docs/RL_V2_RESULTS.md` | Full results tables and findings |
 | `results/rl-v2/` | Raw evaluation JSON, model checkpoints, logs (ignored by Git) |
 
@@ -598,3 +698,8 @@ Rerun commands are in [RL_V2_RESULTS.md § Reproduce](RL_V2_RESULTS.md#reproduce
 - **Ablation:** removing one part (here, session memory) to measure what it contributes.
 - **Oracle:** a cheating policy that reads the true answers; the upper bound.
 - **Held-out:** deliberately kept out of training, to test generalization.
+- **Attacker:** a second PPO agent whose reward is harm; it searches for attacks the guard misses.
+- **Grammar:** the list of building blocks the attacker combines into an attack.
+- **Pool:** the distinct attacks that caused harm during one attacker round; mixed into the guard's retraining.
+- **Control:** a guard retrained exactly the same way but without the pool, to separate "attacker data" from "more training".
+- **Ablation G1x:** retraining without one kind of attack, to test what caused an improvement.

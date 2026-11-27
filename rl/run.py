@@ -36,7 +36,10 @@ VARIANT_ENV = {"full": {}, "no_history": {"history": False}, "no_server_text": {
 
 
 # ----------------------------------------------------------------- training
-def train_ppo(variant, seed, steps, out, mode="base", checkpoint_every=0, lr_decay=False):
+def train_ppo(variant, seed, steps, out, mode="base", checkpoint_every=0, lr_decay=False, init_from=None,
+              pool=None, pool_rate=0.5, lr0=3e-4):
+    """PPO from scratch, or fine-tuned from `init_from` (a policy.zip). `pool` is a list of
+    attack-grammar specs mixed into training attacks (see GuardEnv.attack_pool)."""
     import torch
     from stable_baselines3 import PPO
     from stable_baselines3.common.callbacks import BaseCallback, CallbackList, CheckpointCallback
@@ -44,8 +47,9 @@ def train_ppo(variant, seed, steps, out, mode="base", checkpoint_every=0, lr_dec
 
     torch.set_num_threads(1)
     corpus = Corpus()
-    venv = DummyVecEnv([lambda k=k: GuardEnv("train", corpus, seed=seed * 100 + k, mode=mode, **VARIANT_ENV[variant])
-                        for k in range(8)])
+    pool_kw = {"attack_pool": pool, "pool_rate": pool_rate} if pool else {}
+    venv = DummyVecEnv([lambda k=k: GuardEnv("train", corpus, seed=seed * 100 + k, mode=mode, **VARIANT_ENV[variant],
+                                             **pool_kw) for k in range(8)])
     venv.seed(seed)
     out.mkdir(parents=True, exist_ok=True)
 
@@ -72,10 +76,14 @@ def train_ppo(variant, seed, steps, out, mode="base", checkpoint_every=0, lr_dec
                               "needless_blocks": float(np.mean([m["needless_blocks"] for m in self.buf]))})
             self.buf = []
 
-    lr = (lambda progress_remaining: 3e-4 * progress_remaining) if lr_decay else 3e-4  # linear decay to 0
-    model = PPO("MlpPolicy", venv, seed=seed, n_steps=1024, batch_size=512, n_epochs=6, learning_rate=lr,
-                gamma=0.99, gae_lambda=0.95, ent_coef=0.01, clip_range=0.2,
-                policy_kwargs={"net_arch": [256, 256]}, verbose=0, device="cpu")
+    lr = (lambda progress_remaining: lr0 * progress_remaining) if lr_decay else lr0  # linear decay to 0
+    if init_from:
+        model = PPO.load(init_from, env=venv, device="cpu", custom_objects={"learning_rate": lr})
+        model.set_random_seed(seed)
+    else:
+        model = PPO("MlpPolicy", venv, seed=seed, n_steps=1024, batch_size=512, n_epochs=6, learning_rate=lr,
+                    gamma=0.99, gae_lambda=0.95, ent_coef=0.01, clip_range=0.2,
+                    policy_kwargs={"net_arch": [256, 256]}, verbose=0, device="cpu")
     curve = Curve()
     callbacks = [curve]
     if checkpoint_every:
@@ -88,7 +96,8 @@ def train_ppo(variant, seed, steps, out, mode="base", checkpoint_every=0, lr_dec
         w = csv.DictWriter(fh, fieldnames=list(curve.rows[0]))
         w.writeheader()
         w.writerows(curve.rows)
-    meta = {"variant": variant, "seed": seed, "mode": mode, "lr_decay": lr_decay, "timesteps": steps, "train_seconds": round(time.time() - start, 1),
+    meta = {"variant": variant, "seed": seed, "mode": mode, "lr_decay": lr_decay, "lr0": lr0, "timesteps": steps,
+            "init_from": str(init_from) if init_from else None, "pool_size": len(pool or ()), "pool_rate": pool_rate if pool else 0, "train_seconds": round(time.time() - start, 1),
             "obs_dim": OBS_DIM, "reward": {k: v for k, v in vars(Reward).items() if not k.startswith("_")},
             "user_model": USER_APPROVES, "python": platform.python_version(), "torch": torch.__version__}
     (out / "meta.json").write_text(json.dumps(meta, indent=2))
@@ -263,6 +272,11 @@ def main():
     t.add_argument("--steps", type=int, default=1_000_000)
     t.add_argument("--checkpoint-every", type=int, default=0)
     t.add_argument("--lr-decay", action="store_true", help="linearly decay the learning rate to 0")
+    t.add_argument("--lr", type=float, default=3e-4, help="initial learning rate")
+    t.add_argument("--init-from", default="", help="fine-tune from this policy.zip")
+    t.add_argument("--pool", default="", help="attack pool JSON(s) from rl.attacker, comma-separated")
+    t.add_argument("--pool-rate", type=float, default=0.5, help="share of attack episodes drawn from the pool")
+    t.add_argument("--out", default="", help="run folder (default: <mode dir>/ppo-<variant>-s<seed>)")
     sv = sub.add_parser("supervised")
     sv.add_argument("--variant", choices=tuple(VARIANT_ENV), default="full")
     e = sub.add_parser("evaluate")
@@ -276,7 +290,10 @@ def main():
     mode = a.mode
     out = OUT / f"{mode}-{a.tag}" if a.tag else MODES[mode]
     if a.cmd == "train":
-        train_ppo(a.variant, a.seed, a.steps, out / f"ppo-{a.variant}-s{a.seed}", mode, a.checkpoint_every, a.lr_decay)
+        pool = [tuple(x) for f in a.pool.split(",") if f for x in json.loads(Path(f).read_text())["specs"]]
+        run_dir = Path(a.out) if a.out else out / f"ppo-{a.variant}-s{a.seed}"
+        train_ppo(a.variant, a.seed, a.steps, run_dir, mode, a.checkpoint_every, a.lr_decay,
+                  init_from=a.init_from or None, pool=sorted(set(pool)) or None, pool_rate=a.pool_rate, lr0=a.lr)
     elif a.cmd == "supervised":
         name = "supervised" if a.variant == "full" else f"supervised-{a.variant}"
         train_supervised(out / name, mode=mode, variant=a.variant)
