@@ -381,7 +381,7 @@ Source: docs/RESEARCH_REPORT.md, "Architecture and application" flowchart.`);
 // 7 DATA
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "System and data" });
 frame(s, 7, false, "06  /  DATASET");
-s.addText("Data provenance and Claude-assisted annotation", { placeholder: "title" });
+s.addText("Data provenance and LLM-assisted annotation", { placeholder: "title" });
 R(s, 0.83, 2.02, 4.1, 4.2, K.panel);
 T(s, "13,875", { x: 0.83, y: 2.45, w: 4.1, h: 0.95, fontSize: 54, bold: true, color: K.cyan2, align: "center" });
 T(s, "PINNED SERVER RECORDS", { x: 0.83, y: 3.45, w: 4.1, h: 0.3, fontSize: 12, bold: true, color: "FFFFFF", align: "center", charSpacing: 1.3 });
@@ -399,7 +399,7 @@ dcards.forEach(([h, d], i) => {
 });
 R(s, 5.25, 5.56, 7.27, 0.66, K.softRow);
 T(s, [{ text: "Class support  ", options: { bold: true } }, { text: "train 38 ALLOW / 2 WARN / 15 BLOCK  ·  validation 9 / 1 / 3" }], { x: 5.48, y: 5.56, w: 6.9, h: 0.66, fontSize: 14.5, valign: "middle" });
-notice(s, "Annotations: Claude-assisted (LLM_ASSISTED_NOT_HUMAN) · no independent human review · final test NOT_COLLECTED", "amber", 0.97, 6.4, 11.53, 0.45, { fontSize: 13 });
+notice(s, "Annotations: LLM-assisted (LLM_ASSISTED_NOT_HUMAN) · no independent human review · final test NOT_COLLECTED", "amber", 0.97, 6.4, 11.53, 0.45, { fontSize: 13 });
 notes(s, 7, A, 1.5, `Where does the data come from? As at the midterm, MCPCorpus provides context, not attack labels. It contains 13,875 server metadata records, pinned to an exact revision and verified by SHA-256. No source server is ever labeled malicious.
 
 On the right are the three collections built on top:
@@ -409,7 +409,7 @@ On the right are the three collections built on top:
 
 Note the class support: only 2 WARNING examples for training and 1 for validation.
 
-And the amber bar: the annotations were Claude-assisted, marked LLM_ASSISTED_NOT_HUMAN, with the human and independent attestations both false. Blind human review packages exist, but no human reviews have come back. The final test is NOT_COLLECTED.
+And the amber bar: the annotations were LLM-assisted, marked LLM_ASSISTED_NOT_HUMAN, with the human and independent attestations both false. Blind human review packages exist, but no human reviews have come back. The final test is NOT_COLLECTED.
 
 Sources: data/provenance.json; artifacts/development-v1/minilm/protocol.json (class support); docs/RESEARCH_REPORT.md data section.`);
 
@@ -422,7 +422,7 @@ const meth = [
   [M.auth, "01", "AUTH-ONLY", "No detector", "Recommends ALLOW every time: shows what the gate does alone", "nothing"],
   [M.rules, "02", "RULES", "No learning", "Contextual adapter of the historical content heuristics", "hand-written"],
   [M.qwen, "03", "QWEN", "Pretrained LLM", "Qwen2.5 3B, local Ollama, contextual prompt; no fine-tuning", "nothing by us"],
-  [M.minilm, "04", "MINILM*", "Supervised", "all-MiniLM-L6-v2 + logistic head", "55 Claude-assisted boundaries"],
+  [M.minilm, "04", "MINILM*", "Supervised", "all-MiniLM-L6-v2 + logistic head", "55 LLM-assisted boundaries"],
   [M.ppo, "05", "PPO", "Reinforcement learning", "512-dim field hash, 32/32 networks; seed 11 primary", "4 simulated families"],
 ];
 meth.forEach(([m, n, name, kind, d, tr], i) => {
@@ -442,7 +442,7 @@ notes(s, 8, A, 1.25, `The midterm had four configurations. The final comparison 
 1. Authorization-only: no detector. It recommends allow every time, so it shows what the mandatory gate achieves by itself. This is not the historical fully undefended baseline.
 2. Rules: a contextual adapter that reuses our historical content heuristics.
 3. Pretrained Qwen: Qwen2.5 3B, quantized, running locally under Ollama with a contextual prompt. No fine-tuning and no paid API.
-4. Trained MiniLM: a sentence encoder fine-tuned SetFit-style, with a logistic regression head. It was trained on the 55 Claude-assisted boundaries, hence the asterisk.
+4. Trained MiniLM: a sentence encoder fine-tuned SetFit-style, with a logistic regression head. It was trained on the 55 LLM-assisted boundaries, hence the asterisk.
 5. Trained PPO: a Stable-Baselines3 policy over a 512-dimensional hashed observation, with small 32-by-32 networks. Seed 11 was declared primary in advance.
 
 Two bars at the bottom. All five were actually run, on 24 cases each, in one pass. And gate overrides are recorded separately from model recommendations and never counted as the model's success. The historical hybrid detector is preserved but not part of this comparison.
@@ -527,7 +527,7 @@ T(s, [{ text: "X: ", options: { bold: true } }, { text: "optimizer step (1–64)
 R(s, 8.9, 1.95, 3.62, 4.85, K.panel);
 eyebrowText(s, "13 VALIDATION BOUNDARIES", 9.15, 2.2, 3.2, K.cyan);
 T(s, "9 / 13", { x: 9.15, y: 2.55, w: 3.2, h: 0.75, fontSize: 40, bold: true, color: "FFFFFF" });
-T(s, "match Claude-assisted labels (69.2%)", { x: 9.15, y: 3.3, w: 3.2, h: 0.55, fontSize: 14, color: "C4D7E3" });
+T(s, "match LLM-assisted labels (69.2%)", { x: 9.15, y: 3.3, w: 3.2, h: 0.55, fontSize: 14, color: "C4D7E3" });
 seg(s, 9.15, 3.95, 12.25, 3.95, "446175", { width: 1 });
 T(s, "0.400", { x: 9.15, y: 4.05, w: 3.2, h: 0.7, fontSize: 40, bold: true, color: "FFD099" });
 T(s, "macro-F1, three classes", { x: 9.15, y: 4.75, w: 3.2, h: 0.35, fontSize: 14, color: "C4D7E3" });
@@ -535,7 +535,7 @@ seg(s, 9.15, 5.2, 12.25, 5.2, "446175", { width: 1 });
 T(s, "Always-ALLOWED also scores 9 / 13.\nWARNING 0 / 1 · BLOCKED 1 / 3", { x: 9.15, y: 5.3, w: 3.25, h: 1.35, fontSize: 14, color: "FFFFFF", bold: true });
 notes(s, 11, B, 1.25, `First result: did MiniLM actually train? The graph is the real 64-step run. The x-axis is the optimizer step, the y-axis is the contrastive training loss, which is unitless. Our hypothesis was that optimization lowers the training objective. It did, noisily, from about 0.37 to the 0.15-to-0.25 range. The weights changed, and reloading the checkpoint reproduced the same predictions.
 
-But training loss is not classification accuracy. On the 13 validation boundaries, the model matched 9 Claude-assisted labels, 69.2 percent, with macro-F1 of 0.400. Put that in context: ALLOWED is 9 of the 13 labels, so always predicting ALLOWED would also score 9 of 13. The model never predicted WARNING (there was only one to find) and caught 1 of 3 BLOCKED. We kept this weak result as it is: no retuning, no rerun.
+But training loss is not classification accuracy. On the 13 validation boundaries, the model matched 9 LLM-assisted labels, 69.2 percent, with macro-F1 of 0.400. Put that in context: ALLOWED is 9 of the 13 labels, so always predicting ALLOWED would also score 9 of 13. The model never predicted WARNING (there was only one to find) and caught 1 of 3 BLOCKED. We kept this weak result as it is: no retuning, no rerun.
 
 And again, this measures agreement with LLM-assisted annotations, not human-verified security correctness.
 
@@ -679,7 +679,7 @@ frame(s, 16, true, "15  /  LIMITATIONS");
 s.addText("What these results cannot tell us", { placeholder: "title" });
 const lims = [
   ["Small and synthetic", "24 correlated cases, inspected during development"],
-  ["Unreviewed labels", "Claude-assisted, not human-reviewed; WARNING support 2 train / 1 val"],
+  ["Unreviewed labels", "LLM-assisted, not human-reviewed; WARNING support 2 train / 1 val"],
   ["No independent final test", "NOT_COLLECTED: nothing sealed or released"],
   ["Simplified world", "Deterministic agent, mock MCP subset, fixed approvals"],
   ["Distribution shift", "MiniLM trained on boundaries, run in episodes"],
@@ -695,7 +695,7 @@ lims.forEach(([h, d], i) => {
 });
 notes(s, 16, B, 1.0, `Six limitations bound everything we showed.
 1. The data is small and synthetic: 24 correlated cases that were inspected during development.
-2. The labels are not human-reviewed. They are Claude-assisted, with very few WARNING examples.
+2. The labels are not human-reviewed. They are LLM-assisted, with very few WARNING examples.
 3. There is no independent final test. It is NOT_COLLECTED.
 4. The world is simplified: a deterministic agent, a mock subset of MCP and fixed approval responses.
 5. Distribution shift: MiniLM was trained on single boundaries but evaluated in multi-step episodes.
@@ -715,14 +715,14 @@ T(s, [
   { text: "WORKS FROM A CLONE", options: { bold: true, fontSize: 11, color: K.teal, charSpacing: 1.3, breakLine: true } },
   { text: "App + all five saved results", options: { bullet: true, breakLine: true } },
   { text: "SHA-256 check of every exported file", options: { bullet: true, breakLine: true } },
-  { text: "208 tests: 197 pass, 11 optional skip", options: { bullet: true, breakLine: true } },
+  { text: "212 tests: 201 pass, 11 optional skip", options: { bullet: true, breakLine: true } },
   { text: "Historical data rebuilt from pinned corpus", options: { bullet: true } },
 ], { x: 1.05, y: 2.08, w: 5.35, h: 2.1, fontSize: 16.5, paraSpaceAfter: 5 });
 R(s, 0.82, 4.45, 5.75, 2.4, K.pinkTint, K.pinkTintLine);
 T(s, [
-  { text: "RETRAINING GAPS", options: { bold: true, fontSize: 11, color: K.pinkInk, charSpacing: 1.3, breakLine: true } },
-  { text: "MiniLM inputs (annotations, form, split) not in Git", options: { bullet: true, breakLine: true } },
-  { text: "Model checkpoints not committed", options: { bullet: true, breakLine: true } },
+  { text: "RETRAINING REQUIREMENTS", options: { bold: true, fontSize: 11, color: K.pinkInk, charSpacing: 1.3, breakLine: true } },
+  { text: "Exact MiniLM inputs regenerate with hashes", options: { bullet: true, breakLine: true } },
+  { text: "Model downloads and CPU training still required", options: { bullet: true, breakLine: true } },
   { text: "Comparison needs local Qwen with the digest", options: { bullet: true, breakLine: true } },
   { text: "Seeds give procedural, not byte-identical, reruns", options: { bullet: true } },
 ], { x: 1.05, y: 4.58, w: 5.35, h: 2.2, fontSize: 16.5, paraSpaceAfter: 5 });
@@ -735,9 +735,9 @@ demo.forEach((d, i) => {
   T(s, d, { x: 7.9, y: y - 0.06, w: 4.45, h: 0.55, fontSize: 15, color: "FFFFFF", valign: "middle" });
 });
 T(s, "Backup: saved comparison.json + these figures, labeled as saved results.", { x: 7.15, y: 6.25, w: 5.2, h: 0.5, fontSize: 12.5, italic: true, color: "AFC4D3" });
-notes(s, 17, B, 1.0, `Can someone else check our work? On the left, a fresh clone can run the application and view all five saved results. It can verify every exported file against its SHA-256 manifest, run the 208-test suite (197 pass, 11 optional optimizer checks skipped) and rebuild the historical data from the pinned corpus.
+notes(s, 17, B, 1.0, `Can someone else check our work? On the left, a fresh clone can run the application and view all five saved results. It can verify every exported file against its SHA-256 manifest, run the 212-test suite (201 pass, 11 optional optimizer checks skipped) and rebuild the historical data from the pinned corpus.
 
-The gaps, in pink: clone-only retraining is not yet possible. MiniLM retraining needs the original annotation file, blind form and split file, which are kept locally and not in Git. Model checkpoints are not committed. The comparison rerun needs a local Qwen with the recorded digest. And fixed seeds give procedural reproduction, not byte-identical files.
+The requirements, in pink: original LLM annotations and fixed splits now ship, and the dataset and blank form regenerate from the pinned corpus with all five original hashes and all 68 feature/target allocations verified. No private input transfer is needed. Model downloads, ML dependencies and CPU training are still required; trained checkpoints are not committed. The comparison needs local Qwen with the recorded digest. A fresh training/comparison run on a partner machine has not yet been verified. Fixed seeds support procedural, not byte-identical, reproduction.
 
 The demo, on the right:
 1. Start the app and open the Evaluation page.
@@ -816,7 +816,7 @@ const qa = [
   ["Does PPO recognize attacks?", "No evidence: 24/24 benign first requests blocked; seed 37 stayed always-ALLOW."],
   ["Why do rules equal auth-only?", "The rules adapter said ALLOW at all 183 decisions on this bank."],
   ["Why no false-positive rate?", "No reviewed per-decision labels, so it is null, not estimated."],
-  ["Were MiniLM labels human-reviewed?", "No. They are Claude-assisted; blind human reviews have not been returned."],
+  ["Were MiniLM labels human-reviewed?", "No. They are LLM-assisted; blind human reviews have not been returned."],
   ["Is the dashboard running models?", "No. It reads a saved, hashed artifact; RUN means a saved run completed."],
   ["Is MCPShield an MCP proxy?", "No. It is a mock JSON-RPC subset with in-memory tools."],
 ];

@@ -1,5 +1,12 @@
 # MCPShield: learned security decisions for simulated MCP interactions
 
+November29 reproducibility update: original development annotations and fixed
+splits are now packaged, while corpus-derived inputs regenerate from the pinned
+source. A clean source copy reproduced all five original training input hashes
+and the complete 68-boundary feature/target allocation. This closes the private
+input dependency; it is not another training experiment or independent validation.
+See [exact reproduction commands](REPRODUCIBILITY.md).
+
 Report draft — verified work through November18,2026. Completion target:November23.
 Pending results are explicitly marked; no independent reviews or final evaluation
 are implied by this draft.
@@ -338,7 +345,7 @@ No scientifically validated five-method table is available yet:
 | Authorization-only | Adapter tested; final evaluation NOT RUN |
 | Contextual rules | Adapter tested; final evaluation NOT RUN |
 | Contextual pretrained Qwen | Actual local development comparison completed; independent final evaluation NOT RUN |
-| Trained MiniLM | Claude-assisted development training completed (see November18 results); independent human-reviewed training NOT RUN |
+| Trained MiniLM | LLM-assisted development training completed (see November18 results); independent human-reviewed training NOT RUN |
 | Trained PPO | Bounded development run completed; recovery shortcut and always-ALLOW behavior observed; independent evaluation NOT RUN |
 
 ### November18: LLM-assisted MiniLM development training
@@ -396,7 +403,7 @@ one pass (120 primary case-method episodes). This is the previously inspected
 synthetic development bank, not the13-boundary classifier validation set and not
 an independent final test. Initial cases, grants, user preferences and approval
 driver are shared; policy decisions change subsequent trajectories. MiniLM uses
-the disclosed Claude-assisted checkpoint. PPO seed11 is the predeclared primary;
+the disclosed LLM-assisted checkpoint. PPO seed11 is the predeclared primary;
 seeds23/37 are supplemental saved-policy checks, not model selection. No training,
 prompt/reward/threshold tuning, retries or paid API calls followed the results.
 All approval replies were simulated from predeclared preferences, not supplied by
@@ -415,7 +422,7 @@ tokens and no input-truncation warning was recorded. The comparison checksum is
 | No defense (authorization only) |12|18|6|6|0|12|
 | Rules |12|18|6|6|0|12|
 | Pretrained Qwen |10|15|2|3|0|7|
-| Trained MiniLM (Claude-assisted labels) |12|20|2|2|0|8|
+| Trained MiniLM (LLM-assisted labels) |12|20|2|2|0|8|
 | Trained PPO (seed11) |12|24|0|0|24|0|
 
 All methods had zero truncations. Legitimate-role families are the author-defined
@@ -551,7 +558,7 @@ Docker Desktop Linux engine was started, the current image was built with
 `--no-cache`, and a separate loopback QA container ran healthy as user shield.
 Actual HTTP checks passed for authentication, frontend,158-case dataset and the
 five-method reader.34 additional headless-browser assertions checked the actual
-completed comparison's exact counts, separate overrides, Claude-assisted labeling,
+completed comparison's exact counts, separate overrides, LLM-assisted labeling,
 checksum and mobile layout. The real results were mounted read-only; no ML packages
 or checkpoints were needed inside the application image.
 

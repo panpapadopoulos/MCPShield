@@ -14,6 +14,7 @@ COPY research/ ./research/
 COPY scripts/ ./scripts/
 COPY data/provenance.json ./data/provenance.json
 COPY data/authored_scenarios.json data/coverage-manifest.json ./data/
+COPY data/reproduction/ ./data/reproduction/
 RUN python scripts/fetch_corpus.py && python -m shield.dataset
 COPY --from=frontend /ui/dist ./frontend/dist/
 COPY artifacts/ ./artifacts/

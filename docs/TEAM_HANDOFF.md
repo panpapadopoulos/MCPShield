@@ -32,6 +32,10 @@ owner's .local directory to run the app. The repository includes the actual save
 development comparison in `artifacts/development-v1/`; the dashboard loads it
 without model weights or training. It is not live inference or independent validation.
 Other raw artifacts/checkpoints remain local unless separately packaged.
+Exact development annotations and fixed splits now ship in
+`data/reproduction/development-v1/`. Follow [REPRODUCIBILITY.md](REPRODUCIBILITY.md)
+to regenerate the original five training inputs with matching hashes and execute
+approved training/comparison runs without the owner's private `.local` files.
 
 ## Install and run the application
 
@@ -174,7 +178,7 @@ recovery exploit accounting and honest pending report sections. Reward-utility-v
 is PROPOSED / NOT EVALUATED, inactive. No additional architecture or PPO search is
 required. Do not assume the zero-harm PPO seeds recognize attacks.
 
-The reduced-scope path has completed actual Claude-assisted MiniLM training, the
+The reduced-scope path has completed actual LLM-assisted MiniLM training, the
 five-method development comparison, figures, dashboard publication, clean-environment
 reproduction and Docker QA. See the report for weak/shortcut findings. Remaining
 delivery is slides, timed rehearsal/demo and authorized publication. Independent

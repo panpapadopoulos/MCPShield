@@ -1,10 +1,22 @@
 # Training readiness and execution
 
+## November29 portable reproduction update
+
+The original LLM-assisted annotations and fixed split now ship in
+`data/reproduction/development-v1/`. `python -m research.reproduce --output
+.local/reproduction-inputs-v1` regenerates the remaining inputs from the pinned
+corpus, verifies all five original training file hashes and the complete 68-row
+feature/target allocation, and performs no training. See
+[REPRODUCIBILITY.md](REPRODUCIBILITY.md) for fresh-clone setup, exact fresh-output
+training commands and checkpoint comparison. Historical commands below remain
+execution records for the original preserved runs. No new training or independent
+validation was performed by this packaging milestone.
+
 ## November18 actual development comparison and publication
 
 The separately approved comparison completed all5 methods on the frozen24-case
 development bank in32.20 minutes, with no training or tuning. The new opt-in
-`--allow-llm-assisted-development` admits the actual Claude-assisted checkpoint
+`--allow-llm-assisted-development` admits the actual LLM-assisted checkpoint
 while preserving its evidence kind and requiring overall DEVELOPMENT_ONLY status.
 The current scientific training gate is unchanged; synthetic smoke classifiers
 remain excluded. Actual results/figures are in RESEARCH_REPORT.md. The default
@@ -54,7 +66,7 @@ reviewer returns, model weights or credentials to Git.
 
 ## Separately authorized LLM-assisted development experiment
 
-On November18 the owner approved one CPU MiniLM run using the disclosed Claude
+On November18 the owner approved one CPU MiniLM run using the disclosed LLM
 annotations, without human-review or final-test claims. This is a separate route,
 `research.train_llm_development`, with forced evidence tag
 `LLM_ASSISTED_DEVELOPMENT_ONLY`. It verifies the original blind-form file hash,

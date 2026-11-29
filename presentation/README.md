@@ -22,6 +22,13 @@ The MCP background slides (3–4) follow the official MCP Architecture overview 
 figures in `docs/figures/development-v1/`. All results are synthetic development
 experiments, not independent validation.
 
+November29 update: slide17, its embedded notes and the PDF reflect the portable
+training-input package and verified exact regeneration. The suite now discovers
+212 tests (201 passed, 11 optional skips). Original experiment numbers and graphs
+are unchanged; no additional training was performed. See
+`docs/REPRODUCIBILITY.md` for the full training/comparison commands and the
+remaining requirement to actually execute a fresh training run on the partner's machine.
+
 ## Rebuild
 
 From the repository root, with `pptxgenjs` installed outside the repo:

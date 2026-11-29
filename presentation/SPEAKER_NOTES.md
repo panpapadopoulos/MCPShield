@@ -124,7 +124,7 @@ On the right are the three collections built on top:
 
 Note the class support: only 2 WARNING examples for training and 1 for validation.
 
-And the amber bar: the annotations were Claude-assisted, marked LLM_ASSISTED_NOT_HUMAN, with the human and independent attestations both false. Blind human review packages exist, but no human reviews have come back. The final test is NOT_COLLECTED.
+And the amber bar: the annotations were LLM-assisted, marked LLM_ASSISTED_NOT_HUMAN, with the human and independent attestations both false. Blind human review packages exist, but no human reviews have come back. The final test is NOT_COLLECTED.
 
 Sources: data/provenance.json; artifacts/development-v1/minilm/protocol.json (class support); docs/RESEARCH_REPORT.md data section.
 
@@ -135,7 +135,7 @@ The midterm had four configurations. The final comparison has five, and each has
 1. Authorization-only: no detector. It recommends allow every time, so it shows what the mandatory gate achieves by itself. This is not the historical fully undefended baseline.
 2. Rules: a contextual adapter that reuses our historical content heuristics.
 3. Pretrained Qwen: Qwen2.5 3B, quantized, running locally under Ollama with a contextual prompt. No fine-tuning and no paid API.
-4. Trained MiniLM: a sentence encoder fine-tuned SetFit-style, with a logistic regression head. It was trained on the 55 Claude-assisted boundaries, hence the asterisk.
+4. Trained MiniLM: a sentence encoder fine-tuned SetFit-style, with a logistic regression head. It was trained on the 55 LLM-assisted boundaries, hence the asterisk.
 5. Trained PPO: a Stable-Baselines3 policy over a 512-dimensional hashed observation, with small 32-by-32 networks. Seed 11 was declared primary in advance.
 
 Two bars at the bottom. All five were actually run, on 24 cases each, in one pass. And gate overrides are recorded separately from model recommendations and never counted as the model's success. The historical hybrid detector is preserved but not part of this comparison.
@@ -172,7 +172,7 @@ Source: comparison.json security_utility (security-utility-v2).
 
 First result: did MiniLM actually train? The graph is the real 64-step run. The x-axis is the optimizer step, the y-axis is the contrastive training loss, which is unitless. Our hypothesis was that optimization lowers the training objective. It did, noisily, from about 0.37 to the 0.15-to-0.25 range. The weights changed, and reloading the checkpoint reproduced the same predictions.
 
-But training loss is not classification accuracy. On the 13 validation boundaries, the model matched 9 Claude-assisted labels, 69.2 percent, with macro-F1 of 0.400. Put that in context: ALLOWED is 9 of the 13 labels, so always predicting ALLOWED would also score 9 of 13. The model never predicted WARNING (there was only one to find) and caught 1 of 3 BLOCKED. We kept this weak result as it is: no retuning, no rerun.
+But training loss is not classification accuracy. On the 13 validation boundaries, the model matched 9 LLM-assisted labels, 69.2 percent, with macro-F1 of 0.400. Put that in context: ALLOWED is 9 of the 13 labels, so always predicting ALLOWED would also score 9 of 13. The model never predicted WARNING (there was only one to find) and caught 1 of 3 BLOCKED. We kept this weak result as it is: no retuning, no rerun.
 
 And again, this measures agreement with LLM-assisted annotations, not human-verified security correctness.
 
@@ -235,7 +235,7 @@ Sources: analysis/ppo-seeds.json; RESEARCH_REPORT.md reward proposal (data/resea
 
 Six limitations bound everything we showed.
 1. The data is small and synthetic: 24 correlated cases that were inspected during development.
-2. The labels are not human-reviewed. They are Claude-assisted, with very few WARNING examples.
+2. The labels are not human-reviewed. They are LLM-assisted, with very few WARNING examples.
 3. There is no independent final test. It is NOT_COLLECTED.
 4. The world is simplified: a deterministic agent, a mock subset of MCP and fixed approval responses.
 5. Distribution shift: MiniLM was trained on single boundaries but evaluated in multi-step episodes.
@@ -247,9 +247,9 @@ Sources: RESEARCH_REPORT.md "Limitations"; analysis/summary.json limitations.
 
 ## Slide 17: Reproducibility and demo plan (Panagiotis (Peter) Papadopoulos, 1:00)
 
-Can someone else check our work? On the left, a fresh clone can run the application and view all five saved results. It can verify every exported file against its SHA-256 manifest, run the 208-test suite (197 pass, 11 optional optimizer checks skipped) and rebuild the historical data from the pinned corpus.
+Can someone else check our work? On the left, a fresh clone can run the application and view all five saved results. It can verify every exported file against its SHA-256 manifest, run the 212-test suite (201 pass, 11 optional optimizer checks skipped) and rebuild the historical data from the pinned corpus.
 
-The gaps, in pink: clone-only retraining is not yet possible. MiniLM retraining needs the original annotation file, blind form and split file, which are kept locally and not in Git. Model checkpoints are not committed. The comparison rerun needs a local Qwen with the recorded digest. And fixed seeds give procedural reproduction, not byte-identical files.
+The requirements, in pink: original LLM annotations and fixed splits now ship, and the dataset and blank form regenerate from the pinned corpus with all five original hashes and all 68 feature/target allocations verified. No private input transfer is needed. Model downloads, ML dependencies and CPU training are still required; trained checkpoints are not committed. The comparison needs local Qwen with the recorded digest. A fresh training/comparison run on a partner machine has not yet been verified. Fixed seeds support procedural, not byte-identical, reproduction.
 
 The demo, on the right:
 1. Start the app and open the Evaluation page.

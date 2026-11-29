@@ -1,9 +1,33 @@
 # MCPShield
 
+**For a clean editor view:** open `MCPShield.code-workspace` in VS Code (File →
+Open Workspace from File). It opens only the active repository and hides local
+environments, backups, caches and generated files without deleting them.
+Saved publishable results remain visible under `artifacts/`.
+
+| Folder | What to use it for |
+| --- | --- |
+| `shield/` | Backend, security rules, simulated tools and API |
+| `frontend/` | React dashboard |
+| `research/` | Training, observations, authorization and evaluation code |
+| `data/` | Fixed controls, provenance and reproduction annotations/splits |
+| `artifacts/` | Actual saved experiment outputs and hashes |
+| `docs/` | Report, setup and methodology |
+| `presentation/` | PowerPoint, PDF, speaker notes and editable source |
+| `tests/`, `scripts/` | Verification and setup/data utilities |
+
+Archived `checkpoints/` and `.local/**/source/` folders are preserved copies,
+not the active source. Edit `research/` or `shield/` in this repository.
+Local `.venv`, model caches and generated data support execution; they do not
+belong in Git. `.local/submission-prep/` holds disposable preparation notes.
+These local-only folders may be archived outside the source checkout. For a
+clean source directory, use Docker: builds and generated runtime data stay
+inside its image/container rather than requiring host `node_modules` or a venv.
+
 The November18 **five-method development comparison is complete**, with actual
 trained MiniLM/PPO checkpoints, local Qwen calls and presentation-ready
 [experimental graphs](docs/RESEARCH_REPORT.md). Results are development-only;
-MiniLM labels were Claude-assisted, and no independent final validation is claimed.
+MiniLM labels were LLM-assisted, and no independent final validation is claimed.
 Current Docker build/startup and actual-result browser checks passed. A fresh
 clone loads the packaged [saved development results](artifacts/development-v1/README.md)
 without models or training. These are saved results, not live model inference.
@@ -13,7 +37,7 @@ The next collection and blind review packages are described in [dataset expansio
 Supervised and sequential environment interfaces: [learning foundations](docs/LEARNING_FOUNDATIONS.md).
 Bounded technical PPO checks: [PPO infrastructure](docs/PPO_INFRASTRUCTURE.md).
 The separate pilot remains unreviewed. [Trained PPO development diagnostics](docs/TRAINED_DEVELOPMENT_RESULTS.md) are available; independently reviewed training and final scientific comparisons remain NOT RUN.
-Claude-assisted development training and the five-method development comparison
+LLM-assisted development training and the five-method development comparison
 are complete, as detailed in the report.
 
 Current [training readiness and exact commands](docs/TRAINING_READINESS.md) and
@@ -70,7 +94,7 @@ python -m shield.experiments --split test --repeats 3 --output results/evaluatio
 
 The default report runs baseline and rules. LLM and hybrid remain **NOT RUN** unless opted into with model/credentials. The legacy synthetic smoke command remains available: python -m shield.benchmark.
 
-The current source suite contains208 tests. With Gymnasium installed, discovery skips11 optional
+The current source suite contains212 tests. With Gymnasium and the pinned corpus installed, discovery skips11 optional
 optimizer integration checks; these require an explicit opt-in and perform only
 synthetic software checks, not scientific training. See the clone-ready
 [teammate guide](docs/TEAM_HANDOFF.md) for isolated ML dependencies and current
@@ -78,8 +102,18 @@ synthetic software checks, not scientific training. See the clone-ready
 
 See [reproducibility scope and remaining ML inputs](docs/REPRODUCIBILITY.md) before
 claiming clone-only retraining. The application and saved-result inspection are
-self-contained; exact MiniLM retraining still needs original local annotation,
-blind-form and grouped-split files plus the pinned model and ML dependencies.
+self-contained. Original MiniLM annotations/splits are now included; the exact
+dataset and blank form regenerate with hash verification:
+
+~~~sh
+python scripts/fetch_corpus.py
+python -m research.reproduce --output .local/reproduction-inputs-v1
+~~~
+
+This checks inputs only, without training. The reproduction guide contains exact
+model-provisioning, MiniLM/PPO training and loaded-checkpoint comparison commands.
+Models, ML dependencies and compute are still required to rerun experiments;
+the full training/comparison has not been repeated on a partner's machine.
 
 Repetitions rotate execution order; all methods use exactly the same scenario IDs and checksum. Reports retain raw decisions, observable effects, task outcomes, timing samples, confusion matrices, precision, recall, F1, false-positive rate, attack detection/success, legitimate task success, mean/p95 latency, and paired added latency. Classifier failures deny the interaction and invalidate that method's aggregate scores; unavailable calls never become synthetic predictions. Undefined metric denominators produce null. See [methodology](docs/METHODOLOGY.md), [current v2 results](docs/POLICY_V2_RESULTS.md), and [historical baseline results](docs/EVALUATION.md).
 

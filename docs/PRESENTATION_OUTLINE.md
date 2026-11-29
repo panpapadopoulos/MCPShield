@@ -6,7 +6,7 @@ Keep November23 as the internal technical freeze. The reproducibility/demo meeti
 is in the first week of December. These dates follow the supplied assignment.
 
 All result slides must say **development experiments; not independent validation**.
-Use measured results, including negative findings. Do not describe Claude-assisted
+Use measured results, including negative findings. Do not describe LLM-assisted
 annotations as human reviews or the synthetic development bank as a final test.
 
 | Slide | Presenter / time | Purpose and content |

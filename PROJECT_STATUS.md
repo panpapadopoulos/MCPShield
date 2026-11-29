@@ -1,5 +1,14 @@
 # MCPShield: authoritative project status
 
+November29 reproducibility update: original LLM-assisted suggestions/fixed splits
+are included in `data/reproduction/development-v1/`. The new offline reconstruction
+command verifies all five original training input hashes and all 68 feature/target
+allocations without the owner's `.local` files. Clean-copy verification passed;
+the 212-test suite passed with 201 passes and 11 optional skips. Exact provisioning,
+training and comparison commands are in [REPRODUCIBILITY.md](docs/REPRODUCIBILITY.md).
+No new training, independent review or final-test evaluation was performed.
+Changes in this update remain uncommitted until authorized.
+
 Updated November 18, 2026. **Internal technical freeze: November 23, 2026.**
 Slides/repository sharing: November30; presentation: December1; reproducibility
 meetings: first week of December (supplied assignment dates).
@@ -56,7 +65,7 @@ labels, hidden effects or future tool responses as input.
 | LLM-assisted development MiniLM | One separately approved64-step CPU run completed on55 train/13 validation boundaries;69.23% annotation agreement, macro-F1 0.400; missed WARNING and2/3 BLOCKED annotations |
 | PPO | Development models trained; no independently validated attack-recognition performance |
 | Reward utility v2 | PROPOSED / NOT EVALUATED, inactive; historical rewards/results unchanged |
-| Five-method development comparison | COMPLETED:24 cases/method, all5 RUN; Claude-assisted provenance preserved |
+| Five-method development comparison | COMPLETED:24 cases/method, all5 RUN; LLM-assisted provenance preserved |
 | Independent scientific/final comparison | NOT RUN |
 
 The committed pilot is project-authored and distinct from the generated38-episode
@@ -86,7 +95,7 @@ for clone-and-inspect use. Checkpoints and unexported raw archives stay local.
 November18 development-route regressions:203 discovered,192 passed,11 optional
 optimizer integration checks skipped (no additional training). The approved real
 MiniLM run independently passed weight-update and checkpoint reload checks. Its
-Claude-assisted provenance is retained; no independent human review is claimed.
+LLM-assisted provenance is retained; no independent human review is claimed.
 Changes remain local until separately authorized for commit/push.
 
 - Historical combined verification:198 distinct tests passed across app/ML environments.
@@ -105,7 +114,7 @@ Changes remain local until separately authorized for commit/push.
 
 Latest November18 current-source and clean-source tests:206 discovered,195 passed,
 11 optimizer-dependent checks skipped to avoid new training.34 browser assertions
-verified the actual five-method results and the visible Claude-assisted disclosure.
+verified the actual five-method results and the visible LLM-assisted disclosure.
 
 ## Scientific limitations
 

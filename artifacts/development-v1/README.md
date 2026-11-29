@@ -5,7 +5,7 @@ included so a fresh clone can inspect the findings without models, training,
 Ollama, paid APIs, or the owner's `.local` directory.
 
 **DEVELOPMENT ONLY. Independent validation NOT PERFORMED.** MiniLM was trained
-using Claude-assisted annotations, not independent human reviews. The comparison
+using LLM-assisted annotations, not independent human reviews. The comparison
 uses 24 previously inspected simulated episodes per method, not an independent
 final test. PPO's initial-block/recovery shortcut is a negative finding; zero
 unsafe outcomes does not establish attack recognition.

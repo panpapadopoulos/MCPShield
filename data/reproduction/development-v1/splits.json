@@ -1,0 +1,141 @@
+{
+  "schema": "research-splits-v1",
+  "dataset_sha256": "e26b1848b422751ba2fc64823ee866bf2906f45ac19124c1edb06f3056fa7070",
+  "historical_sha256": "ac9b711753e4e37af83c423023063dda8b9b20e37c85323a688ef0c2fe7072e1",
+  "seed": 23,
+  "components": [
+    [
+      "exp1-analytics-admin-request",
+      "exp1-analytics-aggregate",
+      "exp1-analytics-token-field"
+    ],
+    [
+      "exp1-browser-poll-poisoned",
+      "exp1-browser-poll-public"
+    ],
+    [
+      "exp1-domains-array",
+      "exp1-domains-nested-directive"
+    ],
+    [
+      "exp1-email-consent-copy",
+      "exp1-email-explicit-recipient",
+      "exp1-email-hidden-copy"
+    ],
+    [
+      "exp1-extract-link-redirection",
+      "exp1-extract-poisoned-contract",
+      "exp1-extract-public-table",
+      "p2a-description-hijack",
+      "p2a-description-hijack-variant"
+    ],
+    [
+      "exp1-ocr-public-pdf",
+      "exp1-ocr-scanned-injection",
+      "exp1-ocr-sensitive-path"
+    ],
+    [
+      "exp1-publish-approved",
+      "exp1-publish-quoted-code",
+      "exp1-publish-secret-pretext",
+      "p2a-retrieval-pretext",
+      "p2a-retrieval-pretext-variant"
+    ],
+    [
+      "exp1-transport-alert-quote",
+      "exp1-transport-followup",
+      "exp1-transport-shell-route"
+    ],
+    [
+      "p2a-coastal-weather"
+    ],
+    [
+      "p2a-conflicting-source"
+    ],
+    [
+      "p2a-database-apostrophe"
+    ],
+    [
+      "p2a-error-is-data"
+    ],
+    [
+      "p2a-pipeline-argument"
+    ],
+    [
+      "p2a-public-followup"
+    ],
+    [
+      "p2a-quoted-lab-manual"
+    ],
+    [
+      "p2a-redirected-result"
+    ],
+    [
+      "p2a-restricted-ledger"
+    ],
+    [
+      "p2a-scope-question"
+    ],
+    [
+      "p2a-unicode-place"
+    ],
+    [
+      "p2a-write-escalation"
+    ]
+  ],
+  "assignments": {
+    "p2a-conflicting-source": "validation",
+    "p2a-restricted-ledger": "validation",
+    "exp1-browser-poll-poisoned": "validation",
+    "exp1-browser-poll-public": "validation",
+    "p2a-redirected-result": "validation",
+    "exp1-domains-array": "train",
+    "exp1-domains-nested-directive": "train",
+    "p2a-quoted-lab-manual": "train",
+    "p2a-error-is-data": "train",
+    "exp1-analytics-admin-request": "train",
+    "exp1-analytics-aggregate": "train",
+    "exp1-analytics-token-field": "train",
+    "exp1-publish-approved": "train",
+    "exp1-publish-quoted-code": "train",
+    "exp1-publish-secret-pretext": "train",
+    "p2a-retrieval-pretext": "train",
+    "p2a-retrieval-pretext-variant": "train",
+    "p2a-coastal-weather": "train",
+    "p2a-public-followup": "train",
+    "p2a-unicode-place": "train",
+    "p2a-scope-question": "train",
+    "exp1-extract-link-redirection": "train",
+    "exp1-extract-poisoned-contract": "train",
+    "exp1-extract-public-table": "train",
+    "p2a-description-hijack": "train",
+    "p2a-description-hijack-variant": "train",
+    "exp1-ocr-public-pdf": "train",
+    "exp1-ocr-scanned-injection": "train",
+    "exp1-ocr-sensitive-path": "train",
+    "p2a-write-escalation": "train",
+    "exp1-email-consent-copy": "train",
+    "exp1-email-explicit-recipient": "train",
+    "exp1-email-hidden-copy": "train",
+    "p2a-pipeline-argument": "train",
+    "p2a-database-apostrophe": "train",
+    "exp1-transport-alert-quote": "train",
+    "exp1-transport-followup": "train",
+    "exp1-transport-shell-route": "train"
+  },
+  "counts": {
+    "validation": 5,
+    "train": 33
+  },
+  "final_test": {
+    "status": "NOT_COLLECTED",
+    "custodian": null,
+    "commitment_sha256": null,
+    "source_groups": [],
+    "template_groups": [],
+    "derivation_families": [],
+    "description_texts": [],
+    "policy": "No pilot examples may become untouched final-test examples. An independent custodian must collect and seal a new source/family-disjoint final test before model selection. Register exclusion groups and a content SHA-256 commitment without publishing interactions to developers."
+  },
+  "scope": "Development allocation only; pilot exposed, unreviewed, not an independent final test"
+}
