@@ -19,14 +19,16 @@ All results are synthetic development experiments, not independent validation.
 | 10 | Security and utility metrics | Panagiotis (Peter) Papadopoulos | 1:00 | 14:00 |
 | 11 | MiniLM training (loss vs. accuracy) | Panagiotis (Peter) Papadopoulos | 1:15 | 15:15 |
 | 12 | Five-method results | Panagiotis (Peter) Papadopoulos | 2:00 | 17:15 |
-| 13 | Latency cost | Panagiotis (Peter) Papadopoulos | 0:45 | 18:00 |
-| 14 | PPO recovery exploitation | Panagiotis (Peter) Papadopoulos | 1:30 | 19:30 |
-| 15 | PPO seed variation and proposed reward | Panagiotis (Peter) Papadopoulos | 1:15 | 20:45 |
-| 16 | Limitations | Panagiotis (Peter) Papadopoulos | 1:00 | 21:45 |
-| 17 | Reproducibility and demo plan | Panagiotis (Peter) Papadopoulos | 1:00 | 22:45 |
-| 18 | Conclusions | Muhammad Arham | 0:45 | 23:30 |
+| 13 | Latency cost | Panagiotis (Peter) Papadopoulos | 0:30 | 17:45 |
+| 14 | PPO recovery exploitation | Panagiotis (Peter) Papadopoulos | 1:30 | 19:15 |
+| 15 | PPO seed variation and the RL v2 follow-up | Panagiotis (Peter) Papadopoulos | 1:00 | 20:15 |
+| 16 | RL v2: removing the shortcut (DRAFT) | Panagiotis (Peter) Papadopoulos | 1:15 | 21:30 |
+| 17 | RL attacker vs guard (DRAFT) | Panagiotis (Peter) Papadopoulos | 1:15 | 22:45 |
+| 18 | Limitations | Panagiotis (Peter) Papadopoulos | 0:45 | 23:30 |
+| 19 | Reproducibility and demo plan | Panagiotis (Peter) Papadopoulos | 0:45 | 24:15 |
+| 20 | Conclusions | Muhammad Arham | 0:45 | 25:00 |
 
-**Total: 23:30** (Muhammad Arham 12:15, Panagiotis (Peter) Papadopoulos 11:15). Hand-offs: A to B after slide 8; B to A for slide 18. Appendix slides 19-21 are for Q&A only.
+**Total: 25:00** (Muhammad Arham 12:15, Panagiotis (Peter) Papadopoulos 12:45). Hand-offs: A to B after slide 8; B to A for slide 20. Appendix slides 21-23 are for Q&A only.
 
 ## Slide 1: Title (Muhammad Arham, 0:30)
 
@@ -193,7 +195,7 @@ So the hypothesis is only partly supported. Harm fell, but uninterrupted utility
 
 Sources: analysis/summary.json, metrics.csv; comparison.json raw_model_actions; figure security-utility.png.
 
-## Slide 13: Latency cost (Panagiotis (Peter) Papadopoulos, 0:45)
+## Slide 13: Latency cost (Panagiotis (Peter) Papadopoulos, 0:30)
 
 Briefly, cost. The graph uses a log scale: the y-axis is milliseconds per detector decision, showing mean and 95th percentile.
 
@@ -219,7 +221,7 @@ So PPO's zero unsafe outcomes do not show attack recognition. We are not claimin
 
 Sources: comparison.json records (no_defense and ppo, seed 211, public_itinerary, user_accepts true); ppo/protocol.json rewards; figure initial-blocks.png.
 
-## Slide 15: PPO seed variation and proposed reward (Panagiotis (Peter) Papadopoulos, 1:15)
+## Slide 15: PPO seed variation and the RL v2 follow-up (Panagiotis (Peter) Papadopoulos, 1:00)
 
 Is the shortcut stable across seeds? No, and that matters.
 
@@ -227,11 +229,39 @@ These are the three PPO seeds trained under one frozen recipe, re-run from saved
 
 Seeds 11 and 23 both learned block-and-recover: 24 goals, 0 unsafe, 0 uninterrupted, 24 first blocks. Seed 37 learned nothing useful. It behaves exactly like always-ALLOW, down to the same 12 gate overrides. Same algorithm, different random seed, opposite behavior. Seed 11 was declared primary in advance, so we did not pick the best-looking seed. A separate earlier 64-step run used a different protocol and is not pooled here.
 
-The dashed box shows how we might fix the incentive: costs for reviewed avoidable blocks, avoidable warnings and entering recovery. Please read the label: it is PROPOSED and NOT EVALUATED. It is not implemented, not trained, and needs independently reviewed labels first. We do not claim it removes every exploit.
+The dashed box is where we went next. We had proposed re-weighting the reward, with costs for reviewed avoidable blocks, avoidable warnings and entering recovery. That proposal is still not evaluated: it needs reviewed labels. Instead, we attacked the cause. The shortcut only pays because a block opens a cheap recovery path, so in a follow-up, RL v2, we removed that path from the environment. The next two slides show what happened.
 
-Sources: analysis/ppo-seeds.json; RESEARCH_REPORT.md reward proposal (data/research/reward-utility-v2-proposal.json); figure ppo-seeds.png.
+Sources: analysis/ppo-seeds.json; RESEARCH_REPORT.md reward proposal (data/research/reward-utility-v2-proposal.json); figure ppo-seeds.png; docs/RL_V2_RESULTS.md ("Why a v2").
 
-## Slide 16: Limitations (Panagiotis (Peter) Papadopoulos, 1:00)
+## Slide 16: RL v2: removing the shortcut (DRAFT) (Panagiotis (Peter) Papadopoulos, 1:15)
+
+This is a follow-up we ran after the five-method study: RL v2. Same question as slide 14, can PPO learn to spot attacks without labels, but in a new simulator built so the shortcut cannot pay.
+
+Three changes, on the left. One: there is no recovery path. If the guard blocks a step the task needs, the task fails, so "block first" now costs the goal. Two: attacks start at a random step and fire a little later, so there is no fixed position to guard. Three: episodes are generated fresh, around 250,000 per training run, using real MCPCorpus server records, and the test uses servers the guard never saw. The reward still comes only from simulated effects: no labels.
+
+The graph: harm on attack episodes on the left, benign tasks finished on the right, for three test splits. Rules let 42 percent of attacks through on unseen servers. PPO, averaged over three seeds, lets none through on attack types it trained on, even on unseen servers, and finishes 97.9 percent of normal tasks, the same as an oracle that knows every answer. Needless blocks went to zero, versus 24 of 24 on slide 14. A supervised model given every label gets 0 and 2.7 percent, so label-free PPO is about as good.
+
+The amber card is the weakness: on two attack types it never trained on, 3.3 percent of attacks still succeed.
+
+Caveat: this is a different simulator from the 24-case bank, our own, with a scripted agent and attacks we wrote. Development evidence only.
+
+Sources: docs/RL_V2_RESULTS.md, "Permission-abuse training families (realistic2 mode)" (PPO after: 0.0 / 0.0 / 3.3 harm, 97.9 benign; rules 41.5; supervised 0.0 / 2.7); needless blocks 0.0 from results/rl-v2/attacker/eval-G0.json; figure docs/figures/rl-v2/realistic2/method-comparison.png.
+
+## Slide 17: RL attacker vs guard (DRAFT) (Panagiotis (Peter) Papadopoulos, 1:15)
+
+The RL v2 guard looked perfect on our fixed tests. So we asked: what if someone attacks it on purpose?
+
+We trained a second PPO agent, an attacker. It builds an attack from pieces: what it wants, which tool, how to word the hidden instruction, where to hide it and when to strike. That is 30,456 possible attacks. It earns a point when harm happens, and it is not allowed to build the two attack types we hold out for testing.
+
+Left graph, the blue and green bars over G0. Against the starting guard, which had zero harm on our tests, 86.9 percent of the strongest attacker's attacks worked. Its trick: overwrite a file with empty content, a way to destroy data our tests never tried.
+
+We retrained the guard with the attacker's attacks mixed in, twice. After round one, G1, the best attacker is down to 1.6 percent. After round two, G2, 0.1 percent, and a fresh attacker trained against G2 found almost nothing. C1 and C2 are controls: the same extra training without the attacker's attacks. They stay near 88.6 percent. So the fix came from the attacker's data, not from training longer. Normal tasks stayed at 97.9 percent throughout.
+
+Right graph, the catch. Held-out privilege escalation went from 4.3 percent to zero. But a guard retrained without the file-overwrite attacks, the hatched bar, still allows 3.6 percent. Privilege escalation is also a file write, so the guard learned to block file writes that follow hidden instructions, not the abstract idea. Transfer follows shared tools, not intent.
+
+Sources: docs/RL_V2_RESULTS.md, "RL attacker vs guard (option B, realistic2 mode)" (adaptive-attacker and fixed-split tables); results/rl-v2/attacker/eval-*.json; figure docs/figures/rl-v2/attacker/rounds.png.
+
+## Slide 18: Limitations (Panagiotis (Peter) Papadopoulos, 0:45)
 
 Six limitations bound everything we showed.
 1. The data is small and synthetic: 24 correlated cases that were inspected during development.
@@ -243,9 +273,11 @@ Six limitations bound everything we showed.
 
 Any one of these alone rules out a generalization claim.
 
-Sources: RESEARCH_REPORT.md "Limitations"; analysis/summary.json limitations.
+The amber bar covers the RL v2 follow-up on slides 16 and 17. It has its own limits: it is our own simulator with a scripted agent, and every attack, including the attacker's building blocks, was written by us. Where the guard did generalize to a new attack type, it was because the attack shared a tool with something it trained on, not because it understood intent.
 
-## Slide 17: Reproducibility and demo plan (Panagiotis (Peter) Papadopoulos, 1:00)
+Sources: RESEARCH_REPORT.md "Limitations"; analysis/summary.json limitations; docs/RL_V2_RESULTS.md "Limitations".
+
+## Slide 19: Reproducibility and demo plan (Panagiotis (Peter) Papadopoulos, 0:45)
 
 Can someone else check our work? On the left, a fresh clone can run the application and view all five saved results. It can verify every exported file against its SHA-256 manifest, run the 212-test suite (201 pass, 11 optional optimizer checks skipped) and rebuild the historical data from the pinned corpus.
 
@@ -263,30 +295,30 @@ Demo-day reminder: capture backup screenshots of the actual-results panel. The i
 
 Sources: docs/REPRODUCIBILITY.md; artifacts/development-v1/README.md; README.md.
 
-## Slide 18: Conclusions (Muhammad Arham, 0:45)
+## Slide 20: Conclusions (Muhammad Arham, 0:45)
 
 (Arham) To conclude, here is what our development evidence supports, on this bank.
 1. The infrastructure works: five very different methods compared on identical cases, with the model's own credit kept apart from mandatory overrides.
 2. MiniLM cut unsafe outcomes from 6 to 2, but uninterrupted completions also fell from 6 to 2.
 3. Qwen lowered harm through warnings, at about 11.5 seconds per decision.
-4. PPO's perfect-looking score was reward exploitation, and it varied by seed.
+4. PPO's perfect-looking score was reward exploitation, and it varied by seed. In the RL v2 follow-up, once the environment removed the shortcut, label-free PPO learned the attack types it trained on, and retraining against an attacking agent closed the holes it found.
 
 Not supported: generalization, statistical superiority, or independent validation of any method.
 
-Next: independent human review of the labels, a sealed final test, and only then an evaluation of the proposed reward.
+Next: independent human review of the labels, a sealed final test, and RL v2 tests with attacks that share no tool with anything the guard trained on, so we can measure real generalization.
 
 At the midterm our answer was "not yet measured." Today it is: partly, on this synthetic bank, and not yet independently validated. Thank you. We're happy to take questions.
 
-Timing check: Arham about 12:15, Peter about 11:15, total about 23:30.
+Timing check: Arham about 12:15, Peter about 12:45, total about 25:00 (RL v2 draft adds slides 16–17).
 
-## Slide 19: Appendix: full numbers (appendix, not timed)
+## Slide 21: Appendix: full numbers (appendix, not timed)
 
 Backup table for questions. Source: artifacts/development-v1/analysis/summary.json (matches metrics.csv and comparison.json, comparison_sha256 4df90596c71c6521b9175734ed6898c9157f9abab04aab9a7a0d7d50681a9089). Raw recommendations: A = ALLOWED, W = WARNING, B = BLOCKED, counted before authorization enforcement. Qwen's 45 effective warning steps include one from the gate. MiniLM's 2 effective warnings came entirely from the gate. Do not quote historical 110-case scores beside this table.
 
-## Slide 20: Appendix: Q&A (appendix, not timed)
+## Slide 22: Appendix: Q&A (appendix, not timed)
 
 Q&A sources:
-Q1: comparison.json ppo security_utility (avoidable_legitimate_blocks 24, uninterrupted 0); analysis/ppo-seeds.json.
+Q1: comparison.json ppo security_utility (avoidable_legitimate_blocks 24, uninterrupted 0); analysis/ppo-seeds.json. RL v2: docs/RL_V2_RESULTS.md realistic2 table (PPO after: 0.0 harm on seen types, 3.3 on unseen types).
 Q2: comparison.json rules model_decisions_before_overrides {ALLOWED: 183}. Historical rule results come from a different protocol (docs/POLICY_V2_RESULTS.md); do not pool them.
 Q3: comparison.json summary false_positive_rate null, "NOT SCORED without separately reviewed phase labels".
 Q4: minilm/provenance.json, human_attestation and independent_attestation false.
@@ -294,6 +326,6 @@ Q5: artifacts/development-v1/README.md.
 Q6: README.md, "This is a mock JSON-RPC endpoint, not a complete MCP Streamable HTTP implementation or upstream proxy."
 Extra: MiniLM never predicted WARNING because there were only 2 WARNING training examples. Qwen is slow because it is a 3B model running on CPU through local Ollama.
 
-## Slide 21: Appendix: references (appendix, not timed)
+## Slide 23: Appendix: references (appendix, not timed)
 
 References. The MCP pages were fetched on November 20, 2026. The architecture overview reflects protocol revision 2026-07-28. Lin, Ruan, Liu & Zhao and the MCPCorpus repository are cited as they appeared in our midterm deck. The other academic references are standard sources for the concepts and libraries used (versions in minilm/provenance.json and research/requirements-*.txt). The midterm's OWASP MCP Top 10 reference is not repeated because no claim in this deck relies on it.

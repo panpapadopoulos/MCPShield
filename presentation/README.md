@@ -5,7 +5,7 @@ geometry, eyebrow labels, progress-bar footer and logos were measured from that 
 
 | File | Purpose |
 | --- | --- |
-| `MCPShield_Final_Presentation.pptx` | Editable 16:9 deck: 18 timed slides + 3 appendix slides, speaker notes embedded |
+| `MCPShield_Final_Presentation.pptx` | Editable 16:9 deck: 20 timed slides + 3 appendix slides (RL v2 draft), speaker notes embedded |
 | `MCPShield_Final_Presentation.pdf` | PDF export rendered by PowerPoint |
 | `SPEAKER_NOTES.md` | Timing plan, presenter assignments and full script with sources |
 | `source/build_deck.js` | Deck generator (pptxgenjs); edit here and rebuild, or edit the .pptx directly |
@@ -14,7 +14,17 @@ geometry, eyebrow labels, progress-bar footer and logos were measured from that 
 | `source/make_notes_md.py` | Regenerates `SPEAKER_NOTES.md` from `source/speaker-notes.json` |
 | `source/export_pdf.ps1` | Exports the PDF (and optional PNGs) through installed PowerPoint |
 
-Timing: 23:30 total. Muhammad Arham 12:15 (slides 1–8 and 18); Panagiotis (Peter)
+> **DRAFT branch `rl/v2-final-slides-draft` (Arham, Nov 29, 2026), for Peter's review.** Adds two RL v2
+> slides after slide 15: **16** (RL v2: removing the shortcut) and **17** (RL attacker vs guard), presented by Peter
+> (swap if Arham presents them). Also edits slide 15's dashed box (the reward revision stays "not evaluated"; RL v2
+> fixed the environment instead), adds an RL v2 bar to Limitations (18), and updates Conclusions (20), Q&A (22)
+> and References (23). Slides 1–14 are unchanged apart from the page counter. RL v2 numbers come from
+> `docs/RL_V2_RESULTS.md`; `verify_numbers.py` checks them against `results/rl-v2/` when that folder exists (it is
+> git-ignored). **Timing is now about 25:00** (Arham 12:15, Peter 12:45): slides 13, 15, 18 and 19 were shortened.
+> To get back near 23:30, consider moving slide 13 (latency) to the appendix. **The PDF has not been re-exported**:
+> run `source/export_pdf.ps1` after review.
+
+Original timing: 23:30 total. Muhammad Arham 12:15 (slides 1–8 and 18); Panagiotis (Peter)
 Papadopoulos 11:15 (slides 9–17).
 
 The MCP background slides (3–4) follow the official MCP Architecture overview and the

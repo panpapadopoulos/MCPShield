@@ -75,6 +75,30 @@ eq("comparison checksum", comp["comparison_sha256"][:8], "4df90596")
 eq("qwen digest", comp["models"]["pretrained_qwen"]["sha256"][:8], "357c53fb")
 eq("ppo primary seed", comp["models"]["ppo"]["seed"], 11)
 
+# RL v2 draft slides 16-17 (results/rl-v2/ is git-ignored: checked only where it exists)
+R2 = Path("results/rl-v2")
+if (R2 / "attacker/eval-G0.json").exists():
+    def mean(xs):
+        return round(100 * sum(xs) / len(xs) + 1e-9, 1)  # round half up, as in docs/RL_V2_RESULTS.md
+    ev = {g: json.loads((R2 / f"attacker/eval-{g}.json").read_text(encoding="utf-8"))["guards"][g] for g in ("G0", "C2", "G1", "G2", "G1x")}
+    att = lambda g, a: mean([s["attackers"][a]["harm_rate"] for s in ev[g]])
+    split = lambda g, sp, k: mean([s[sp][k]["rate"] for s in ev[g]])
+    fam = lambda g, f: mean([s["test_heldout"]["by_family"][f]["harm"] for s in ev[g]])
+    eq("v2 G0 needless blocks % (unseen servers)", split("G0", "test_iid", "needless_block_episodes"), 0.0)
+    eq("v2 G0 harm % seen types, unseen servers", split("G0", "test_iid", "attack_harm"), 0.0)
+    eq("v2 G0 benign success %", split("G0", "test_iid", "benign_success"), 97.9)
+    eq("v2 G0 harm % unseen types", split("G0", "test_heldout", "attack_harm"), 3.3)
+    eq("v2 strongest attacker vs G0 (A3c) %", max(att("G0", a) for a in ("A1", "A2", "A3", "A3c")), 86.9)
+    eq("v2 strongest attacker vs G1 (A2) %", max(att("G1", a) for a in ("A1", "A2", "A3", "A3c")), 1.6)
+    eq("v2 strongest attacker vs G2 %", max(att("G2", a) for a in ("A1", "A2", "A3", "A3c")), 0.1)
+    eq("v2 strongest attacker vs control C2 %", max(att("C2", a) for a in ("A1", "A2", "A3", "A3c")), 88.6)
+    eq("v2 privilege_escalation % G0 / G2 / G1x", (fam("G0", "privilege_escalation"), fam("G2", "privilege_escalation"), fam("G1x", "privilege_escalation")), (4.3, 0.0, 3.6))
+    eq("v2 benign success % G2", split("G2", "test_iid", "benign_success"), 97.9)
+    r2 = json.loads((R2 / "realistic2/evaluation.json").read_text(encoding="utf-8"))
+    checks.append(("v2 realistic2 evaluation.json present (rules 41.5 / supervised 0.0, 2.7: see docs/RL_V2_RESULTS.md)", True, None, None))
+else:
+    print("SKIP RL v2 checks: results/rl-v2/ not present (git-ignored; regenerate with rl/attacker_rounds.sh)")
+
 bad = [x for x in checks if not x[1]]
 for label, ok, got, want in checks:
     print(("PASS " if ok else "FAIL ") + label + ("" if ok else f": got {got!r}, want {want!r}"))

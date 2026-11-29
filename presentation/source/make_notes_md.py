@@ -10,8 +10,9 @@ titles = {
     6: "MCPShield architecture", 7: "Data provenance and annotation", 8: "Five methods",
     9: "Experimental setup", 10: "Security and utility metrics", 11: "MiniLM training (loss vs. accuracy)",
     12: "Five-method results", 13: "Latency cost", 14: "PPO recovery exploitation",
-    15: "PPO seed variation and proposed reward", 16: "Limitations", 17: "Reproducibility and demo plan",
-    18: "Conclusions", 19: "Appendix: full numbers", 20: "Appendix: Q&A", 21: "Appendix: references",
+    15: "PPO seed variation and the RL v2 follow-up", 16: "RL v2: removing the shortcut (DRAFT)",
+    17: "RL attacker vs guard (DRAFT)", 18: "Limitations", 19: "Reproducibility and demo plan",
+    20: "Conclusions", 21: "Appendix: full numbers", 22: "Appendix: Q&A", 23: "Appendix: references",
 }
 
 def mmss(m):
@@ -30,7 +31,7 @@ for n in notes:
     by[n["presenter"]] = by.get(n["presenter"], 0) + n["minutes"]
     out.append(f"| {n['n']} | {titles[n['n']]} | {n['presenter']} | {mmss(n['minutes'])} | {mmss(cum)} |")
 out += ["", f"**Total: {mmss(cum)}** ({', '.join(f'{k} {mmss(v)}' for k, v in by.items())}). "
-        "Hand-offs: A to B after slide 8; B to A for slide 18. Appendix slides 19-21 are for Q&A only.", ""]
+        "Hand-offs: A to B after slide 8; B to A for slide 20. Appendix slides 21-23 are for Q&A only.", ""]
 for n in notes:
     head = f"{n['presenter']}, {mmss(n['minutes'])}" if n["presenter"] else "appendix, not timed"
     out += [f"## Slide {n['n']}: {titles[n['n']]} ({head})", "", n["body"].strip(), ""]
