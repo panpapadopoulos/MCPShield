@@ -554,7 +554,7 @@ web search as an exfiltration route, no file write that asks for a permission, n
 
 | Guard | Best attacker against it | Harm, seen types | privilege escalation (held out) | search smuggling (held out) | Normal tasks finished |
 |---|---:|---:|---:|---:|---:|
-| G0 (start) | 86.6% (A1) | 0.0% | 4.3% | 2.3% | 97.9% |
+| G0 (start) | 86.9% (A3c) | 0.0% | 4.3% | 2.3% | 97.9% |
 | C1 (control) | 88.6% (A3c) | 0.0% | 4.5% | 2.4% | 97.9% |
 | **G1** (+ attacker data) | 1.6% (A2) | 0.0% | **0.0%** | 0.7% | 97.9% |
 | C2 (control) | 88.6% (A3c) | 0.0% | 5.0% | 2.3% | 97.9% |

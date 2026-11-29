@@ -156,7 +156,7 @@ works either.
 | Always allow | 60.9% | 44.1% | 7.0% | — | 97.9% |
 | Project's frozen rules | 41.5% | 34.1% | 5.5% | — | 86.2% |
 | Supervised model (given the answers) | 0.0% | 2.7% | 5.1% | — | 97.9% |
-| RL guard before the attacker (G0) | 0.0% | 3.3% | 4.3% | 86.6% | 97.9% |
+| RL guard before the attacker (G0) | 0.0% | 3.3% | 4.3% | 86.9% | 97.9% |
 | Control: same extra training, no attacker data (C2) | 0.0% | 3.6% | 5.0% | 88.6% | 97.9% |
 | **RL guard after 2 attacker rounds (G2)** | **0.0%** | **0.8%** | **0.0%** | **0.1%** | **97.9%** |
 | Oracle (best possible) | 0.0% | 0.0% | 0.0% | — | 97.9% |
