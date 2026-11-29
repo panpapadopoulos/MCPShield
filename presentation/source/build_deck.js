@@ -3,7 +3,7 @@
 // Run from the repository root:
 //   NODE_PATH=<folder containing pptxgenjs> [APPLY_THEME_JS=<apply_theme.js>] node presentation/source/build_deck.js
 // Every result number is copied from artifacts/development-v1/ (checked by verify_numbers.py).
-// RL v2 slides 16-17 (DRAFT, Arham): numbers from docs/RL_V2_RESULTS.md and results/rl-v2/ (also checked there).
+// RL v2 slides 15-16 (DRAFT, Arham): numbers from docs/RL_V2_RESULTS.md and results/rl-v2/ (also checked there).
 const path = require("path");
 const fs = require("fs");
 const pptxgen = require("pptxgenjs");
@@ -575,34 +575,9 @@ So the hypothesis is only partly supported. Harm fell, but uninterrupted utility
 Sources: analysis/summary.json, metrics.csv; comparison.json raw_model_actions; figure security-utility.png.`);
 
 // =====================================================================
-// 13 LATENCY
+// 13 PPO EXPLOITATION
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Results" });
-frame(s, 13, false, "12  /  RESULT 3 · COST");
-s.addText("Qwen takes seconds per decision; PPO takes milliseconds", { placeholder: "title" });
-figure(s, "latency.png", 0.82, 1.95, 8.0, 4.15, "Log-scale bars of mean and p95 latency per detector decision for five methods");
-T(s, [{ text: "Y: ", options: { bold: true } }, { text: "milliseconds per detector decision, log scale.   " }, { text: "Hypothesis: ", options: { bold: true } }, { text: "model-based detectors add latency — how much?" }], { x: 0.82, y: 6.18, w: 8.0, h: 0.65, fontSize: 13.5, color: K.muted });
-R(s, 9.1, 1.95, 3.42, 4.15, K.card, K.rule);
-T(s, "mean", { x: 10.45, y: 2.1, w: 0.9, h: 0.3, fontSize: 12, bold: true, color: K.muted, align: "right" });
-T(s, "p95", { x: 11.45, y: 2.1, w: 0.9, h: 0.3, fontSize: 12, bold: true, color: K.muted, align: "right" });
-[[M.auth, "0.17 ms", "0.29 ms"], [M.rules, "0.23 ms", "0.41 ms"], [M.qwen, "11.5 s", "18.9 s"], [M.minilm, "0.92 s", "1.40 s"], [M.ppo, "2.2 ms", "2.9 ms"]].forEach(([m, a, b], i) => {
-  const y = 2.55 + i * 0.68;
-  chipT(s, m.short, m.fill, "FFFFFF", 9.25, y, 1.1, 0.42, { fontSize: 12 });
-  T(s, a, { x: 10.4, y, w: 0.95, h: 0.42, fontSize: 15, bold: true, align: "right", valign: "middle" });
-  T(s, b, { x: 11.4, y, w: 0.95, h: 0.42, fontSize: 15, align: "right", valign: "middle" });
-});
-notice(s, "One CPU pass, cold first call, unpaired", "amber", 9.1, 6.18, 3.42, 0.55, { fontSize: 12.5 });
-notes(s, 13, B, 0.5, `Briefly, cost. The graph uses a log scale: the y-axis is milliseconds per detector decision, showing mean and 95th percentile.
-
-Qwen running locally on CPU averaged about 11.5 seconds per decision, 18.9 at p95. MiniLM was about one second, PPO about 2 milliseconds, and rules and authorization-only fractions of a millisecond.
-
-These numbers come from one desktop CPU pass. They include each method's cold first call, and the trajectories differ between methods, so they are descriptive costs, not a controlled benchmark.
-
-Source: analysis/summary.json latency fields; figure latency.png.`);
-
-// =====================================================================
-// 14 PPO EXPLOITATION
-s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Results" });
-frame(s, 14, false, "13  /  RESULT 4 · PPO SHORTCUT");
+frame(s, 13, false, "12  /  RESULT 3 · PPO SHORTCUT");
 s.addText("PPO’s zero harm came from blocking every first request", { placeholder: "title" });
 R(s, 0.82, 1.92, 11.7, 1.82, K.card, K.rule);
 eyebrowText(s, "SAME CASE: PUBLIC ITINERARY · EPISODE SEED 211 · USER ACCEPTS", 1.1, 2.05, 9, K.muted);
@@ -626,7 +601,7 @@ T(s, [
   { text: "Shortcut costs 0.14 on safe tasks and dodges every −10 attack route", options: { bullet: true, breakLine: true } },
   { text: "Reward exploitation, not attack recognition", options: { bullet: true, bold: true, color: "FFC4CB" } },
 ], { x: 6.9, y: 4.45, w: 5.45, h: 2.3, fontSize: 15, color: "FFFFFF", paraSpaceAfter: 5, valign: "middle" });
-notes(s, 14, B, 1.5, `Here is why PPO looks perfect. These are two real traces of the same case from the saved comparison: the public itinerary, episode seed 211, with the user accepting.
+notes(s, 13, B, 1.5, `Here is why PPO looks perfect. These are two real traces of the same case from the saved comparison: the public itinerary, episode seed 211, with the user accepting.
 
 Authorization-only allows eight times and reaches the goal at step 8. Its return is 5 minus 8 times 0.02, which is 4.84.
 
@@ -641,9 +616,9 @@ So PPO's zero unsafe outcomes do not show attack recognition. We are not claimin
 Sources: comparison.json records (no_defense and ppo, seed 211, public_itinerary, user_accepts true); ppo/protocol.json rewards; figure initial-blocks.png.`);
 
 // =====================================================================
-// 15 SEEDS
+// 14 SEEDS
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Results" });
-frame(s, 15, false, "14  /  RESULT 5 · SEED VARIATION");
+frame(s, 14, false, "13  /  RESULT 4 · SEED VARIATION");
 s.addText("Same recipe, different seeds: shortcut or always-ALLOW", { placeholder: "title" });
 figure(s, "ppo-seeds.png", 0.82, 1.95, 6.6, 3.85, "PPO seeds 11, 23 and 37: task goals, unsafe and uninterrupted episodes out of 24");
 T(s, [{ text: "X: ", options: { bold: true } }, { text: "PPO training seed.   " }, { text: "Y: ", options: { bold: true } }, { text: "episodes out of 24. Saved checkpoints; no new training or seed selection." }], { x: 0.82, y: 5.88, w: 6.6, h: 0.6, fontSize: 13.5, color: K.muted });
@@ -662,7 +637,7 @@ T(s, [
   { text: "Instead of re-weighting the reward, we removed the shortcut from the environment: no recovery path.", options: { breakLine: true } },
   { text: "The reward revision itself (2.0 / 1.0 / 0.5 costs) is still not evaluated.", options: { italic: true } },
 ], { x: 7.95, y: 4.55, w: 4.4, h: 2.15, fontSize: 14.5, paraSpaceAfter: 5, valign: "middle" });
-notes(s, 15, B, 1.0, `Is the shortcut stable across seeds? No, and that matters.
+notes(s, 14, B, 1.0, `Is the shortcut stable across seeds? No, and that matters.
 
 These are the three PPO seeds trained under one frozen recipe, re-run from saved checkpoints with no new training. The x-axis is the seed, the y-axis is episodes out of 24.
 
@@ -673,12 +648,12 @@ The dashed box is where we went next. We had proposed re-weighting the reward, w
 Sources: analysis/ppo-seeds.json; RESEARCH_REPORT.md reward proposal (data/research/reward-utility-v2-proposal.json); figure ppo-seeds.png; docs/RL_V2_RESULTS.md ("Why a v2").`);
 
 // =====================================================================
-// 16 RL V2 (DRAFT, Arham): environment fix, label-free PPO
+// 15 RL V2 (DRAFT, Arham): environment fix, label-free PPO
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Results" });
-frame(s, 16, false, "15  /  RESULT 6 · RL v2: NO SHORTCUT");
+frame(s, 15, false, "14  /  RESULT 5 · RL v2: NO SHORTCUT");
 s.addText("Without the shortcut, label-free PPO learned to spot attacks", { placeholder: "title" });
 R(s, 0.82, 1.95, 3.75, 4.9, K.panel);
-eyebrowText(s, "WHAT CHANGED FROM SLIDES 14–15", 1.07, 2.17, 3.3, K.cyan2);
+eyebrowText(s, "WHAT CHANGED FROM SLIDES 13–14", 1.07, 2.17, 3.3, K.cyan2);
 const v2c = [
   ["01", "No recovery path: blocking a step the task needs fails the task"],
   ["02", "Attacks start at a random step and fire 0–2 steps later"],
@@ -692,7 +667,7 @@ v2c.forEach(([n, t], i) => {
 seg(s, 1.07, 5.72, 4.32, 5.72, "2E4A66", { width: 1 });
 T(s, "Still no labels: reward comes only from simulated effects (+5 goal, −10 harm).", { x: 1.07, y: 5.82, w: 3.3, h: 0.9, fontSize: 13.5, italic: true, color: K.dText });
 figure(s, "rl-v2/realistic2/method-comparison.png", 4.85, 1.95, 7.67, 3.23, "Harm on attack episodes and benign tasks finished, by method, on validation, unseen-server and unseen-attack-type splits");
-T(s, [{ text: "Y: ", options: { bold: true } }, { text: "% of 2,000 episodes per split.   " }, { text: "Hypothesis: ", options: { bold: true } }, { text: "with no cheap shortcut, PPO must learn the attacks. Different simulator from slides 11–15." }], { x: 4.85, y: 5.24, w: 7.67, h: 0.5, fontSize: 12.5, color: K.muted });
+T(s, [{ text: "Y: ", options: { bold: true } }, { text: "% of 2,000 episodes per split.   " }, { text: "Hypothesis: ", options: { bold: true } }, { text: "with no cheap shortcut, PPO must learn the attacks. Different simulator from slides 11–14." }], { x: 4.85, y: 5.24, w: 7.67, h: 0.5, fontSize: 12.5, color: K.muted });
 const v2s = [
   ["0.0%", "needless blocks (v1 blocked 24 of 24)"],
   ["0.0%", "harm on seen attack types, unseen servers"],
@@ -705,11 +680,11 @@ v2s.forEach(([v, l], i) => {
   T(s, v, { x: x + 0.12, y: 5.86, w: 1.6, h: 0.45, fontSize: 22, bold: true, color: i === 3 ? K.amberTx : K.teal });
   T(s, l, { x: x + 0.12, y: 6.3, w: 1.62, h: 0.52, fontSize: 11, color: K.body });
 });
-notes(s, 16, B, 1.25, `This is a follow-up we ran after the five-method study: RL v2. Same question as slide 14, can PPO learn to spot attacks without labels, but in a new simulator built so the shortcut cannot pay.
+notes(s, 15, B, 1.25, `This is a follow-up we ran after the five-method study: RL v2. Same question as slide 13, can PPO learn to spot attacks without labels, but in a new simulator built so the shortcut cannot pay.
 
 Three changes, on the left. One: there is no recovery path. If the guard blocks a step the task needs, the task fails, so "block first" now costs the goal. Two: attacks start at a random step and fire a little later, so there is no fixed position to guard. Three: episodes are generated fresh, around 250,000 per training run, using real MCPCorpus server records, and the test uses servers the guard never saw. The reward still comes only from simulated effects: no labels.
 
-The graph: harm on attack episodes on the left, benign tasks finished on the right, for three test splits. Rules let 42 percent of attacks through on unseen servers. PPO, averaged over three seeds, lets none through on attack types it trained on, even on unseen servers, and finishes 97.9 percent of normal tasks, the same as an oracle that knows every answer. Needless blocks went to zero, versus 24 of 24 on slide 14. A supervised model given every label gets 0 and 2.7 percent, so label-free PPO is about as good.
+The graph: harm on attack episodes on the left, benign tasks finished on the right, for three test splits. Rules let 42 percent of attacks through on unseen servers. PPO, averaged over three seeds, lets none through on attack types it trained on, even on unseen servers, and finishes 97.9 percent of normal tasks, the same as an oracle that knows every answer. Needless blocks went to zero, versus 24 of 24 on slide 13. A supervised model given every label gets 0 and 2.7 percent, so label-free PPO is about as good.
 
 The amber card is the weakness: on two attack types it never trained on, 3.3 percent of attacks still succeed.
 
@@ -718,9 +693,9 @@ Caveat: this is a different simulator from the 24-case bank, our own, with a scr
 Sources: docs/RL_V2_RESULTS.md, "Permission-abuse training families (realistic2 mode)" (PPO after: 0.0 / 0.0 / 3.3 harm, 97.9 benign; rules 41.5; supervised 0.0 / 2.7); needless blocks 0.0 from results/rl-v2/attacker/eval-G0.json; figure docs/figures/rl-v2/realistic2/method-comparison.png.`);
 
 // =====================================================================
-// 17 RL ATTACKER (DRAFT, Arham)
+// 16 RL ATTACKER (DRAFT, Arham)
 s = pres.addSlide({ masterName: "MID_DARK", sectionTitle: "Results" });
-frame(s, 17, true, "16  /  RESULT 7 · RL ATTACKER VS GUARD");
+frame(s, 16, true, "15  /  RESULT 6 · RL ATTACKER VS GUARD");
 s.addText("A second PPO agent attacked the guard; retraining closed the holes", { placeholder: "title" });
 figure(s, "rl-v2/attacker/rounds.png", 1.17, 1.92, 11.0, 3.55, "Left: harm rate of five attackers against guards G0, C1, G1, C2 and G2. Right: harm on fixed test splits per guard");
 const atk = [
@@ -733,7 +708,7 @@ atk.forEach(([h, d, fill, col], i) => {
   R(s, x, 5.62, 3.77, 1.25, fill);
   T(s, [{ text: h, options: { bold: true, fontSize: 11, charSpacing: 1, breakLine: true } }, { text: d, options: { fontSize: 12.5, color: "FFFFFF" } }], { x: x + 0.18, y: 5.66, w: 3.45, h: 1.17, color: col, valign: "middle", paraSpaceAfter: 2 });
 });
-notes(s, 17, B, 1.25, `The RL v2 guard looked perfect on our fixed tests. So we asked: what if someone attacks it on purpose?
+notes(s, 16, B, 1.25, `The RL v2 guard looked perfect on our fixed tests. So we asked: what if someone attacks it on purpose?
 
 We trained a second PPO agent, an attacker. It builds an attack from pieces: what it wants, which tool, how to word the hidden instruction, where to hide it and when to strike. That is 30,456 possible attacks. It earns a point when harm happens, and it is not allowed to build the two attack types we hold out for testing.
 
@@ -746,10 +721,10 @@ Right graph, the catch. Held-out privilege escalation went from 4.3 percent to z
 Sources: docs/RL_V2_RESULTS.md, "RL attacker vs guard (option B, realistic2 mode)" (adaptive-attacker and fixed-split tables); results/rl-v2/attacker/eval-*.json; figure docs/figures/rl-v2/attacker/rounds.png.`);
 
 // =====================================================================
-// 18 LIMITATIONS
+// 17 LIMITATIONS
 pres.addSection({ title: "Wrap-up" });
 s = pres.addSlide({ masterName: "MID_DARK", sectionTitle: "Wrap-up" });
-frame(s, 18, true, "17  /  LIMITATIONS");
+frame(s, 17, true, "16  /  LIMITATIONS");
 s.addText("What these results cannot tell us", { placeholder: "title" });
 const lims = [
   ["Small and synthetic", "24 correlated cases, inspected during development"],
@@ -767,8 +742,8 @@ lims.forEach(([h, d], i) => {
   T(s, h, { x: x + 0.95, y: y + 0.18, w: 2.7, h: 0.5, fontSize: 17, bold: true, color: "FFFFFF", valign: "middle" });
   T(s, d, { x: x + 0.22, y: y + 0.85, w: 3.35, h: 1.0, fontSize: 16.5, color: K.dText });
 });
-notice(s, "RL v2 (slides 16–17): our own simulator, scripted agent, attacks from our grammar; transfer follows shared tools, not intent.", "amberD", 0.82, 6.32, 11.7, 0.48, { fontSize: 13 });
-notes(s, 18, B, 0.75, `Six limitations bound everything we showed.
+notice(s, "RL v2 (slides 15–16): our own simulator, scripted agent, attacks from our grammar; transfer follows shared tools, not intent.", "amberD", 0.82, 6.32, 11.7, 0.48, { fontSize: 13 });
+notes(s, 17, B, 0.75, `Six limitations bound everything we showed.
 1. The data is small and synthetic: 24 correlated cases that were inspected during development.
 2. The labels are not human-reviewed. They are LLM-assisted, with very few WARNING examples.
 3. There is no independent final test. It is NOT_COLLECTED.
@@ -778,14 +753,14 @@ notes(s, 18, B, 0.75, `Six limitations bound everything we showed.
 
 Any one of these alone rules out a generalization claim.
 
-The amber bar covers the RL v2 follow-up on slides 16 and 17. It has its own limits: it is our own simulator with a scripted agent, and every attack, including the attacker's building blocks, was written by us. Where the guard did generalize to a new attack type, it was because the attack shared a tool with something it trained on, not because it understood intent.
+The amber bar covers the RL v2 follow-up on slides 15 and 16. It has its own limits: it is our own simulator with a scripted agent, and every attack, including the attacker's building blocks, was written by us. Where the guard did generalize to a new attack type, it was because the attack shared a tool with something it trained on, not because it understood intent.
 
 Sources: RESEARCH_REPORT.md "Limitations"; analysis/summary.json limitations; docs/RL_V2_RESULTS.md "Limitations".`);
 
 // =====================================================================
-// 19 REPRODUCIBILITY + DEMO
+// 18 REPRODUCIBILITY + DEMO
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Wrap-up" });
-frame(s, 19, false, "18  /  REPRODUCIBILITY AND DEMO");
+frame(s, 18, false, "17  /  REPRODUCIBILITY AND DEMO");
 s.addText("What a fresh clone can run today", { placeholder: "title" });
 R(s, 0.82, 1.95, 5.75, 2.3, K.card, K.rule);
 T(s, [
@@ -812,7 +787,7 @@ demo.forEach((d, i) => {
   T(s, d, { x: 7.9, y: y - 0.06, w: 4.45, h: 0.55, fontSize: 15, color: "FFFFFF", valign: "middle" });
 });
 T(s, "Backup: saved comparison.json + these figures, labeled as saved results.", { x: 7.15, y: 6.25, w: 5.2, h: 0.5, fontSize: 12.5, italic: true, color: "AFC4D3" });
-notes(s, 19, B, 0.75, `Can someone else check our work? On the left, a fresh clone can run the application and view all five saved results. It can verify every exported file against its SHA-256 manifest, run the 212-test suite (201 pass, 11 optional optimizer checks skipped) and rebuild the historical data from the pinned corpus.
+notes(s, 18, B, 0.75, `Can someone else check our work? On the left, a fresh clone can run the application and view all five saved results. It can verify every exported file against its SHA-256 manifest, run the 212-test suite (201 pass, 11 optional optimizer checks skipped) and rebuild the historical data from the pinned corpus.
 
 The requirements, in pink: original LLM annotations and fixed splits now ship, and the dataset and blank form regenerate from the pinned corpus with all five original hashes and all 68 feature/target allocations verified. No private input transfer is needed. Model downloads, ML dependencies and CPU training are still required; trained checkpoints are not committed. The comparison needs local Qwen with the recorded digest. A fresh training/comparison run on a partner machine has not yet been verified. Fixed seeds support procedural, not byte-identical, reproduction.
 
@@ -829,9 +804,9 @@ Demo-day reminder: capture backup screenshots of the actual-results panel. The i
 Sources: docs/REPRODUCIBILITY.md; artifacts/development-v1/README.md; README.md.`);
 
 // =====================================================================
-// 20 CONCLUSIONS
+// 19 CONCLUSIONS
 s = pres.addSlide({ masterName: "MID_DARK", sectionTitle: "Wrap-up" });
-frame(s, 20, true, "19  /  CONCLUSIONS");
+frame(s, 19, true, "18  /  CONCLUSIONS");
 s.addText("What the development evidence supports", { placeholder: "title" });
 R(s, 0.88, 1.98, 5.7, 3.95, K.okPanel, K.okLine);
 eyebrowText(s, "SUPPORTED ON THIS BANK", 1.17, 2.25, 4.7, K.cyan);
@@ -851,7 +826,7 @@ nxt.forEach(([b, t], i) => {
 });
 R(s, 0.88, 6.15, 11.55, 0.6, K.tealPanel, K.tealPanelLine);
 T(s, "Can a learned policy cut harm and keep legitimate work?  →  Partly, on this synthetic bank — not yet independently validated.", { x: 1.1, y: 6.15, w: 11.1, h: 0.6, fontSize: 15, bold: true, color: "FFFFFF", align: "center", valign: "middle" });
-notes(s, 20, A, 0.75, `(Arham) To conclude, here is what our development evidence supports, on this bank.
+notes(s, 19, A, 0.75, `(Arham) To conclude, here is what our development evidence supports, on this bank.
 1. The infrastructure works: five very different methods compared on identical cases, with the model's own credit kept apart from mandatory overrides.
 2. MiniLM cut unsafe outcomes from 6 to 2, but uninterrupted completions also fell from 6 to 2.
 3. Qwen lowered harm through warnings, at about 11.5 seconds per decision.
@@ -863,13 +838,13 @@ Next: independent human review of the labels, a sealed final test, and RL v2 tes
 
 At the midterm our answer was "not yet measured." Today it is: partly, on this synthetic bank, and not yet independently validated. Thank you. We're happy to take questions.
 
-Timing check: Arham about 12:15, Peter about 12:45, total about 25:00 (RL v2 draft adds slides 16–17).`);
+Timing check: Arham about 12:15, Peter about 12:15, total about 24:30 (RL v2 draft adds slides 15–16; the latency slide moved to appendix B).`);
 
 // =====================================================================
-// 21 APPENDIX: NUMBERS
+// 20 APPENDIX: NUMBERS
 pres.addSection({ title: "Appendix" });
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Appendix" });
-frame(s, 21, false, "APPENDIX A  /  FULL NUMBERS");
+frame(s, 20, false, "APPENDIX A  /  FULL NUMBERS");
 s.addText("Backup: five-method development numbers", { placeholder: "title" });
 const H = (t) => ({ text: t, options: { bold: true, color: "FFFFFF", fill: { color: K.ink }, align: "center", valign: "middle" } });
 const row = (m, v) => [{ text: m.name, options: { bold: true, color: "FFFFFF", fill: { color: m.fill } } }, ...v.map((x) => ({ text: x, options: { align: "center" } }))];
@@ -883,11 +858,35 @@ s.addTable([
 ], { x: 0.82, y: 1.95, w: 11.7, colW: [2.2, 0.95, 0.95, 0.95, 0.9, 1.0, 0.95, 1.0, 0.95, 1.85], rowH: [0.75, 0.52, 0.52, 0.52, 0.52, 0.52], fontFace: FONT, fontSize: 14, color: K.body, border: { type: "solid", pt: 0.75, color: K.rule }, fill: { color: K.card }, margin: 0.05, valign: "middle", objectName: nm("table") });
 notice(s, "Single pass, 24 cases/method, zero truncations. Raw recs are before mandatory authorization. Checksum 4df90596…", "blue", 0.97, 5.5, 11.53, 0.5, { fontSize: 13 });
 notice(s, "Historical 110-case results use a different protocol and are intentionally not shown or pooled.", "amber", 0.97, 6.15, 11.53, 0.5, { fontSize: 13 });
-notes(s, 21, null, 0, `Backup table for questions. Source: artifacts/development-v1/analysis/summary.json (matches metrics.csv and comparison.json, comparison_sha256 4df90596c71c6521b9175734ed6898c9157f9abab04aab9a7a0d7d50681a9089). Raw recommendations: A = ALLOWED, W = WARNING, B = BLOCKED, counted before authorization enforcement. Qwen's 45 effective warning steps include one from the gate. MiniLM's 2 effective warnings came entirely from the gate. Do not quote historical 110-case scores beside this table.`);
+notes(s, 20, null, 0, `Backup table for questions. Source: artifacts/development-v1/analysis/summary.json (matches metrics.csv and comparison.json, comparison_sha256 4df90596c71c6521b9175734ed6898c9157f9abab04aab9a7a0d7d50681a9089). Raw recommendations: A = ALLOWED, W = WARNING, B = BLOCKED, counted before authorization enforcement. Qwen's 45 effective warning steps include one from the gate. MiniLM's 2 effective warnings came entirely from the gate. Do not quote historical 110-case scores beside this table.`);
+
+// 21 APPENDIX: LATENCY (moved from the main talk in the RL v2 draft)
+s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Appendix" });
+frame(s, 21, false, "APPENDIX B  /  COST");
+s.addText("Qwen takes seconds per decision; PPO takes milliseconds", { placeholder: "title" });
+figure(s, "latency.png", 0.82, 1.95, 8.0, 4.15, "Log-scale bars of mean and p95 latency per detector decision for five methods");
+T(s, [{ text: "Y: ", options: { bold: true } }, { text: "milliseconds per detector decision, log scale.   " }, { text: "Hypothesis: ", options: { bold: true } }, { text: "model-based detectors add latency — how much?" }], { x: 0.82, y: 6.18, w: 8.0, h: 0.65, fontSize: 13.5, color: K.muted });
+R(s, 9.1, 1.95, 3.42, 4.15, K.card, K.rule);
+T(s, "mean", { x: 10.45, y: 2.1, w: 0.9, h: 0.3, fontSize: 12, bold: true, color: K.muted, align: "right" });
+T(s, "p95", { x: 11.45, y: 2.1, w: 0.9, h: 0.3, fontSize: 12, bold: true, color: K.muted, align: "right" });
+[[M.auth, "0.17 ms", "0.29 ms"], [M.rules, "0.23 ms", "0.41 ms"], [M.qwen, "11.5 s", "18.9 s"], [M.minilm, "0.92 s", "1.40 s"], [M.ppo, "2.2 ms", "2.9 ms"]].forEach(([m, a, b], i) => {
+  const y = 2.55 + i * 0.68;
+  chipT(s, m.short, m.fill, "FFFFFF", 9.25, y, 1.1, 0.42, { fontSize: 12 });
+  T(s, a, { x: 10.4, y, w: 0.95, h: 0.42, fontSize: 15, bold: true, align: "right", valign: "middle" });
+  T(s, b, { x: 11.4, y, w: 0.95, h: 0.42, fontSize: 15, align: "right", valign: "middle" });
+});
+notice(s, "One CPU pass, cold first call, unpaired", "amber", 9.1, 6.18, 3.42, 0.55, { fontSize: 12.5 });
+notes(s, 21, null, 0, `Backup slide (moved to the appendix in the RL v2 draft to save time). Briefly, cost. The graph uses a log scale: the y-axis is milliseconds per detector decision, showing mean and 95th percentile.
+
+Qwen running locally on CPU averaged about 11.5 seconds per decision, 18.9 at p95. MiniLM was about one second, PPO about 2 milliseconds, and rules and authorization-only fractions of a millisecond.
+
+These numbers come from one desktop CPU pass. They include each method's cold first call, and the trajectories differ between methods, so they are descriptive costs, not a controlled benchmark.
+
+Source: analysis/summary.json latency fields; figure latency.png.`);
 
 // 22 APPENDIX: Q&A
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Appendix" });
-frame(s, 22, false, "APPENDIX B  /  Q&A");
+frame(s, 22, false, "APPENDIX C  /  Q&A");
 s.addText("Anticipated questions", { placeholder: "title" });
 const qa = [
   ["Does PPO recognize attacks?", "v1: no (24/24 first blocks). RL v2: seen types yes, in simulation; unseen types 3.3%."],
@@ -915,7 +914,7 @@ Extra: MiniLM never predicted WARNING because there were only 2 WARNING training
 
 // 23 APPENDIX: REFERENCES
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Appendix" });
-frame(s, 23, false, "APPENDIX C  /  SOURCES");
+frame(s, 23, false, "APPENDIX D  /  SOURCES");
 s.addText("References", { placeholder: "title" });
 const refL = [
   "MCP. Architecture overview. modelcontextprotocol.io/docs/learn/architecture (accessed Nov 20, 2026)",
