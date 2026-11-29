@@ -1,0 +1,22 @@
+{
+  "schema": "development-reproduction-inputs-v1",
+  "evidence_kind": "LLM_ASSISTED_DEVELOPMENT_ONLY",
+  "human_attestation": false,
+  "independent_attestation": false,
+  "final_test": "NOT COLLECTED / NOT ACCESSED",
+  "files": {
+    "llm-assisted-suggestions.json": "3f7344061f98aa812e365c7e2e2cf1d086c372c54addd7e571f05ce4b91a5333",
+    "splits.json": "742a010329dd8ea0c7334dad2c425d4f76ec0c4040e3630c78fdd5f8fd2550af"
+  },
+  "expected_input_file_sha256": {
+    "dataset": "58feb1cb39cfa63cf7c2a16b71e9af579df45d37efad561d19d46518714467a4",
+    "splits": "742a010329dd8ea0c7334dad2c425d4f76ec0c4040e3630c78fdd5f8fd2550af",
+    "historical": "6865b2ce96444ae7ee5c73854169ae21ff804de5daea321294c0c6e65452927a",
+    "llm_suggestions": "3f7344061f98aa812e365c7e2e2cf1d086c372c54addd7e571f05ce4b91a5333",
+    "blind_form": "8cfba95b595c7eb08eb1d41e3d99c54e4c89202732ac7d6ef8f5cbb1479775a5"
+  },
+  "expected_allocation_sha256": "e9b2313287b5517066365652a650d25242afbeeb8200d30f47491db24f47c694",
+  "historical_serialization": "json indent=2 ensure_ascii=false, CRLF, no final newline (original Windows training bytes)",
+  "dataset_and_form_serialization": "json indent=2 ensure_ascii=false allow_nan=false, LF with final newline",
+  "note": "No corpus metadata or completed human review is distributed. Regenerate original inputs from checksum-pinned raw corpus; preserve false human attestations."
+}

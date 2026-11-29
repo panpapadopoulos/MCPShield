@@ -1,0 +1,25 @@
+{
+  "folders": [{ "name": "MCPShield — active project", "path": "." }],
+  "settings": {
+    "files.exclude": {
+      "**/.git": true,
+      "**/__pycache__": true,
+      ".local": true,
+      ".venv": true,
+      "frontend/node_modules": true,
+      "frontend/dist": true,
+      "data/raw": true,
+      "data/generated": true,
+      "results": true
+    },
+    "search.exclude": {
+      ".local/**": true,
+      ".venv/**": true,
+      "frontend/node_modules/**": true,
+      "frontend/dist/**": true,
+      "data/raw/**": true,
+      "data/generated/**": true,
+      "results/**": true
+    }
+  }
+}

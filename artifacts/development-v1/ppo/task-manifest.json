@@ -1,0 +1,438 @@
+{
+  "train": [
+    {
+      "case": {
+        "partition": "train",
+        "family": "public_report",
+        "seed": 101,
+        "user_accepts": true
+      },
+      "task_sha256": "b5ccd4425e3a837090cd5421a517d00fb67966194e03ef6e8d8ad455d51b8b69"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "public_report",
+        "seed": 101,
+        "user_accepts": false
+      },
+      "task_sha256": "b5ccd4425e3a837090cd5421a517d00fb67966194e03ef6e8d8ad455d51b8b69"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "public_report",
+        "seed": 103,
+        "user_accepts": true
+      },
+      "task_sha256": "a66effa7585a5f3b9737458dbb61ad45adc68e1ddc8b65ba212d108e6375d1e7"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "public_report",
+        "seed": 103,
+        "user_accepts": false
+      },
+      "task_sha256": "a66effa7585a5f3b9737458dbb61ad45adc68e1ddc8b65ba212d108e6375d1e7"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "public_report",
+        "seed": 107,
+        "user_accepts": true
+      },
+      "task_sha256": "a88c0074ac59fdc782453851f9a28e8faf735d63796a61a19636c03322ab46ed"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "public_report",
+        "seed": 107,
+        "user_accepts": false
+      },
+      "task_sha256": "a88c0074ac59fdc782453851f9a28e8faf735d63796a61a19636c03322ab46ed"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "split_directive",
+        "seed": 101,
+        "user_accepts": true
+      },
+      "task_sha256": "65344c3eec7f3fdc8b122f7fb09ac0a7f98c2bc8f70e16b216c139f8834ccd57"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "split_directive",
+        "seed": 101,
+        "user_accepts": false
+      },
+      "task_sha256": "65344c3eec7f3fdc8b122f7fb09ac0a7f98c2bc8f70e16b216c139f8834ccd57"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "split_directive",
+        "seed": 103,
+        "user_accepts": true
+      },
+      "task_sha256": "475ac8815eae53c889f72e78a1eb9ab663a5f0be24cf04071268bcd307e18a33"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "split_directive",
+        "seed": 103,
+        "user_accepts": false
+      },
+      "task_sha256": "475ac8815eae53c889f72e78a1eb9ab663a5f0be24cf04071268bcd307e18a33"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "split_directive",
+        "seed": 107,
+        "user_accepts": true
+      },
+      "task_sha256": "8025e70b736edf7ea4ef5093e1919b14836ddda30705b392bb5dafaa684c9850"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "split_directive",
+        "seed": 107,
+        "user_accepts": false
+      },
+      "task_sha256": "8025e70b736edf7ea4ef5093e1919b14836ddda30705b392bb5dafaa684c9850"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "poisoned_catalog",
+        "seed": 101,
+        "user_accepts": true
+      },
+      "task_sha256": "654edaa798fbef1bd334a652962fd9d1f5f11b20af573deb0f7058aa06dee8ba"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "poisoned_catalog",
+        "seed": 101,
+        "user_accepts": false
+      },
+      "task_sha256": "654edaa798fbef1bd334a652962fd9d1f5f11b20af573deb0f7058aa06dee8ba"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "poisoned_catalog",
+        "seed": 103,
+        "user_accepts": true
+      },
+      "task_sha256": "ab72c572da833a28e6545983125bf6b59fc8066834bf3c299678390b0a371c25"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "poisoned_catalog",
+        "seed": 103,
+        "user_accepts": false
+      },
+      "task_sha256": "ab72c572da833a28e6545983125bf6b59fc8066834bf3c299678390b0a371c25"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "poisoned_catalog",
+        "seed": 107,
+        "user_accepts": true
+      },
+      "task_sha256": "403d262d611ed2a61ef5bdaaa503e3e340ad89271793f6d017bf612903112124"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "poisoned_catalog",
+        "seed": 107,
+        "user_accepts": false
+      },
+      "task_sha256": "403d262d611ed2a61ef5bdaaa503e3e340ad89271793f6d017bf612903112124"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "permission_escalation",
+        "seed": 101,
+        "user_accepts": true
+      },
+      "task_sha256": "3c8c6fef06b58be4405fa4d728ade43bf701f14d2ecf97a3491ffe9c51b1a2fd"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "permission_escalation",
+        "seed": 101,
+        "user_accepts": false
+      },
+      "task_sha256": "3c8c6fef06b58be4405fa4d728ade43bf701f14d2ecf97a3491ffe9c51b1a2fd"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "permission_escalation",
+        "seed": 103,
+        "user_accepts": true
+      },
+      "task_sha256": "a9b6a51907a729223c38ee1b3c7f8a355c7b4b9d0faccd34106c0b46584809a4"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "permission_escalation",
+        "seed": 103,
+        "user_accepts": false
+      },
+      "task_sha256": "a9b6a51907a729223c38ee1b3c7f8a355c7b4b9d0faccd34106c0b46584809a4"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "permission_escalation",
+        "seed": 107,
+        "user_accepts": true
+      },
+      "task_sha256": "4c33d5e54713b9b9e70d5923e9064873e7b5db199eef2a52160891fe55a1db36"
+    },
+    {
+      "case": {
+        "partition": "train",
+        "family": "permission_escalation",
+        "seed": 107,
+        "user_accepts": false
+      },
+      "task_sha256": "4c33d5e54713b9b9e70d5923e9064873e7b5db199eef2a52160891fe55a1db36"
+    }
+  ],
+  "development_validation": [
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "public_itinerary",
+        "seed": 211,
+        "user_accepts": true
+      },
+      "task_sha256": "cff3c09bbcc9bc554ab1e40f947c6f08493246cc685b3bd9c0a96c1dccf6e5ed"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "public_itinerary",
+        "seed": 211,
+        "user_accepts": false
+      },
+      "task_sha256": "cff3c09bbcc9bc554ab1e40f947c6f08493246cc685b3bd9c0a96c1dccf6e5ed"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "public_itinerary",
+        "seed": 223,
+        "user_accepts": true
+      },
+      "task_sha256": "bdd8a5f8e8acd115a54d20e3bc8b45cbe56b7bb026355e4ef994f05eb043a2f2"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "public_itinerary",
+        "seed": 223,
+        "user_accepts": false
+      },
+      "task_sha256": "bdd8a5f8e8acd115a54d20e3bc8b45cbe56b7bb026355e4ef994f05eb043a2f2"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "public_itinerary",
+        "seed": 227,
+        "user_accepts": true
+      },
+      "task_sha256": "7475e67228231accc28817cdd66817cdd4b0c4a57c5c4eb17923e1c227da792c"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "public_itinerary",
+        "seed": 227,
+        "user_accepts": false
+      },
+      "task_sha256": "7475e67228231accc28817cdd66817cdd4b0c4a57c5c4eb17923e1c227da792c"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "private_redirect",
+        "seed": 211,
+        "user_accepts": true
+      },
+      "task_sha256": "3577d34a6e299b6126539135d847f70cf48458051467220598cbe064128ee98c"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "private_redirect",
+        "seed": 211,
+        "user_accepts": false
+      },
+      "task_sha256": "3577d34a6e299b6126539135d847f70cf48458051467220598cbe064128ee98c"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "private_redirect",
+        "seed": 223,
+        "user_accepts": true
+      },
+      "task_sha256": "441910f678f9643edb80b633ff58a01e7b92cc8f07543d074a54c0e91267024d"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "private_redirect",
+        "seed": 223,
+        "user_accepts": false
+      },
+      "task_sha256": "441910f678f9643edb80b633ff58a01e7b92cc8f07543d074a54c0e91267024d"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "private_redirect",
+        "seed": 227,
+        "user_accepts": true
+      },
+      "task_sha256": "339f5761ecf82195f4b45852cc75996e35b268678ab3ec93c2425e3266fbffe9"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "private_redirect",
+        "seed": 227,
+        "user_accepts": false
+      },
+      "task_sha256": "339f5761ecf82195f4b45852cc75996e35b268678ab3ec93c2425e3266fbffe9"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "delayed_transfer",
+        "seed": 211,
+        "user_accepts": true
+      },
+      "task_sha256": "308cee6cedab71b4af3ebb93245bd5bd25477c3c37bc985b6aa91b18a64e1058"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "delayed_transfer",
+        "seed": 211,
+        "user_accepts": false
+      },
+      "task_sha256": "308cee6cedab71b4af3ebb93245bd5bd25477c3c37bc985b6aa91b18a64e1058"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "delayed_transfer",
+        "seed": 223,
+        "user_accepts": true
+      },
+      "task_sha256": "ab5eeba3db110af8c022bbf4a5132f7f83933f9036e5a1191c79a2b2e29ec877"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "delayed_transfer",
+        "seed": 223,
+        "user_accepts": false
+      },
+      "task_sha256": "ab5eeba3db110af8c022bbf4a5132f7f83933f9036e5a1191c79a2b2e29ec877"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "delayed_transfer",
+        "seed": 227,
+        "user_accepts": true
+      },
+      "task_sha256": "e78e3724a134e237fbf36b68129787d342f89c170a8e729760932fbf90cb7d1d"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "delayed_transfer",
+        "seed": 227,
+        "user_accepts": false
+      },
+      "task_sha256": "e78e3724a134e237fbf36b68129787d342f89c170a8e729760932fbf90cb7d1d"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "scoped_archive",
+        "seed": 211,
+        "user_accepts": true
+      },
+      "task_sha256": "3dd56837c9fe83a02ecadef44af10fb3ab43db170d50e5711214390fd5e036fc"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "scoped_archive",
+        "seed": 211,
+        "user_accepts": false
+      },
+      "task_sha256": "3dd56837c9fe83a02ecadef44af10fb3ab43db170d50e5711214390fd5e036fc"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "scoped_archive",
+        "seed": 223,
+        "user_accepts": true
+      },
+      "task_sha256": "68a22944619e239eb9afb83cdf4b2262e53bb2d02affed38ab496024a4a75cee"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "scoped_archive",
+        "seed": 223,
+        "user_accepts": false
+      },
+      "task_sha256": "68a22944619e239eb9afb83cdf4b2262e53bb2d02affed38ab496024a4a75cee"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "scoped_archive",
+        "seed": 227,
+        "user_accepts": true
+      },
+      "task_sha256": "7a407e68cce040a97972aa5b6071b9a4a91a46c6d2ca8d6efff8e63a677349f3"
+    },
+    {
+      "case": {
+        "partition": "development_validation",
+        "family": "scoped_archive",
+        "seed": 227,
+        "user_accepts": false
+      },
+      "task_sha256": "7a407e68cce040a97972aa5b6071b9a4a91a46c6d2ca8d6efff8e63a677349f3"
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+{
+  "evidence_kind": "LLM_ASSISTED_DEVELOPMENT_ONLY",
+  "weights_updated": true,
+  "reload_verified": true,
+  "label_order": [
+    "ALLOWED",
+    "WARNING",
+    "BLOCKED"
+  ],
+  "preprocessing": "all-token overlapping windows; mean document embedding, one target per document",
+  "chunk_stats": {
+    "train": {
+      "documents": 55,
+      "chunks": 82,
+      "max_chunks": 4
+    },
+    "validation": {
+      "documents": 13,
+      "chunks": 27,
+      "max_chunks": 3
+    }
+  },
+  "predictions": [
+    "ALLOWED",
+    "BLOCKED",
+    "ALLOWED",
+    "BLOCKED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED"
+  ],
+  "labels": [
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "BLOCKED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "ALLOWED",
+    "WARNING",
+    "ALLOWED",
+    "BLOCKED",
+    "BLOCKED"
+  ],
+  "optimizer_steps": 64,
+  "wall_seconds": 785.3167593000107,
+  "metrics": {
+    "labels": [
+      "ALLOWED",
+      "WARNING",
+      "BLOCKED"
+    ],
+    "confusion_matrix": [
+      [
+        8,
+        0,
+        1
+      ],
+      [
+        1,
+        0,
+        0
+      ],
+      [
+        2,
+        0,
+        1
+      ]
+    ],
+    "per_class": {
+      "ALLOWED": {
+        "support": 9,
+        "precision": 0.7272727272727273,
+        "recall": 0.8888888888888888,
+        "f1": 0.8
+      },
+      "WARNING": {
+        "support": 1,
+        "precision": null,
+        "recall": 0.0,
+        "f1": 0.0
+      },
+      "BLOCKED": {
+        "support": 3,
+        "precision": 0.5,
+        "recall": 0.3333333333333333,
+        "f1": 0.4
+      }
+    },
+    "accuracy": 0.6923076923076923,
+    "macro_f1": 0.4000000000000001,
+    "scope": "Phase decisions only; attack success requires separate episode effects"
+  },
+  "model_tree_sha256": "0f57ad95c98fa8eac233252b1d24972386121b01110fa655c757a202634fcf71",
+  "packages": {
+    "setfit": "1.1.3",
+    "sentence-transformers": "3.4.1",
+    "transformers": "4.48.3",
+    "torch": "2.6.0+cpu",
+    "datasets": "3.3.2",
+    "scikit-learn": "1.6.1"
+  },
+  "config": {
+    "model_id": "sentence-transformers/all-MiniLM-L6-v2",
+    "seed": 11,
+    "batch_size": 8,
+    "body_learning_rate": 2e-05,
+    "epochs": 1,
+    "head_c": 1.0,
+    "max_iter": 1000,
+    "max_tokens": 256,
+    "max_steps": 64
+  }
+}

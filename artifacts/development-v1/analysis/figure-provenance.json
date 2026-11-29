@@ -1,0 +1,18 @@
+{
+  "source_comparison_sha256": "4df90596c71c6521b9175734ed6898c9157f9abab04aab9a7a0d7d50681a9089",
+  "minilm_validation_sha256": "4718e93e6bfb664d8df5f8b85916253064412c235d47cb86a1c929fa0e968bc4",
+  "minilm_training_log_sha256": "8ab4ddd5b573f0d025dbe39400795b32e4cb18654a6ad7d7e4b0921dbf732dfd",
+  "analysis_script_sha256": "4eec0e1fe4f0cc61bea1310e92ea309da9c5baa3f3a279846ede2e03eb9b39e3",
+  "figures": {
+    "initial-blocks.pdf": "7159e6c452f84e3bd6b1805374f535f3dbce26bac6a2b659f526e464328e8db3",
+    "initial-blocks.png": "9456ab96f1ad01cec48350ebd274ef6f5a3363ca6cd8136889ce84f75000f685",
+    "latency.pdf": "033de64c38d08bbacaf5f4099232efedcd71b9bf48aedc89bc39b0745a20a925",
+    "latency.png": "a9224e45045cd068fb926cc63abd9c7bda85df563ca5b2a1f4bdcb3de7271a99",
+    "minilm-training-loss.pdf": "942ca2e4240eab82d30b0512441cbdfd5ab8974eea1034ef39bb680457144396",
+    "minilm-training-loss.png": "31aa4e23b883d02a9bf4a3b2908fbfec09e08db04ea6ab33cc882993bd3c1856",
+    "ppo-seeds.pdf": "e3e4cc0789a1ec225ce22496462763a3148d2a5aa0be5cd4bc98a886b771adc5",
+    "ppo-seeds.png": "84796a4114b6850a00e2f3492074202d21639ee387edc91eaaaf2b09b6f529c5",
+    "security-utility.pdf": "d6f20f466f0b1533da35cf2f929860aec8417d0d8599ced53f09a3adc48419e7",
+    "security-utility.png": "eb47a2a0c7fe3560b73c0db22eb4147ea4ec3608c3b6c08334523ab5db36ac51"
+  }
+}

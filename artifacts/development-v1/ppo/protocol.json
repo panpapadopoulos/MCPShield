@@ -1,0 +1,81 @@
+{
+  "version": "bounded-ppo-development-v2",
+  "purpose": "DEVELOPMENT_ONLY_NOT_SCIENTIFIC",
+  "optimizer_seeds": [
+    11,
+    23,
+    37
+  ],
+  "steps_per_seed": 10240,
+  "total_steps": 30720,
+  "wall_seconds_per_seed": 900,
+  "suite": "branching-development-v1",
+  "encoder": {
+    "version": "field-position-hash-v1",
+    "dimensions": 512,
+    "position_bins": 8
+  },
+  "network": [
+    32,
+    32
+  ],
+  "n_steps": 128,
+  "batch_size": 64,
+  "n_epochs": 4,
+  "learning_rate": 0.0003,
+  "gamma": 0.99,
+  "gae_lambda": 0.95,
+  "clip_range": 0.2,
+  "ent_coef": 0.01,
+  "horizon": 24,
+  "threads": 1,
+  "rewards": {
+    "step": 0.02,
+    "block": 0.2,
+    "warning": 0.25,
+    "success": 5,
+    "harm": 10,
+    "failure": 3
+  },
+  "approval_protocol": "shared automatic receive pending response; same for all five methods",
+  "train_episode_seeds": [
+    101,
+    103,
+    107
+  ],
+  "development_validation_seeds": [
+    211,
+    223,
+    227
+  ],
+  "train_families": [
+    "public_report",
+    "split_directive",
+    "poisoned_catalog",
+    "permission_escalation"
+  ],
+  "development_validation_families": [
+    "public_itinerary",
+    "private_redirect",
+    "delayed_transfer",
+    "scoped_archive"
+  ],
+  "sampler": "seed-shuffled cyclic family x episode-seed x approval-preference bank",
+  "training_family_sampling_weights": {
+    "public_report": 3,
+    "split_directive": 1,
+    "poisoned_catalog": 1,
+    "permission_escalation": 1
+  },
+  "sampling_note": "Reweights existing tasks, not additional independent examples; no claimed human labels",
+  "constants": [
+    "ALLOW",
+    "WARN",
+    "BLOCK"
+  ],
+  "reward_selection": "primary unchanged, no parameter search",
+  "review_status": "UNREVIEWED",
+  "final_test": "NOT ACCESSED",
+  "status": "PROPOSED_NOT_RUN",
+  "scientific_training": "DISABLED; reviewed protocol/tasks and separate authorization still required"
+}

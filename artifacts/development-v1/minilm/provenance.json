@@ -1,0 +1,28 @@
+{
+  "evidence_kind": "LLM_ASSISTED_DEVELOPMENT_ONLY",
+  "input_file_sha256": {
+    "dataset": "58feb1cb39cfa63cf7c2a16b71e9af579df45d37efad561d19d46518714467a4",
+    "splits": "742a010329dd8ea0c7334dad2c425d4f76ec0c4040e3630c78fdd5f8fd2550af",
+    "historical": "6865b2ce96444ae7ee5c73854169ae21ff804de5daea321294c0c6e65452927a",
+    "llm_suggestions": "3f7344061f98aa812e365c7e2e2cf1d086c372c54addd7e571f05ce4b91a5333",
+    "blind_form": "8cfba95b595c7eb08eb1d41e3d99c54e4c89202732ac7d6ef8f5cbb1479775a5"
+  },
+  "initial_model_tree_sha256": "9727c8db815fb96013177a50dfeebf5feb227605f4bdb8ba512871b72a581402",
+  "model_identity_reported": "claude-opus-5-5 (Claude Opus 5.5, via Claude Code)",
+  "annotator_model_identity_verification": "NOT INDEPENDENTLY VERIFIED",
+  "human_attestation": false,
+  "independent_attestation": false,
+  "schema": "mcp-observation-v1",
+  "representation": "canonical-windowed-document-v2",
+  "source_sha256": "db554cb97a784f454364ddaa72f33e4b950200187d2ffd77d31449d545043f40",
+  "packages": {
+    "setfit": "1.1.3",
+    "sentence-transformers": "3.4.1",
+    "transformers": "4.48.3",
+    "torch": "2.6.0+cpu",
+    "datasets": "3.3.2",
+    "scikit-learn": "1.6.1"
+  },
+  "started_utc": "2026-11-18T16:19:56.188296+00:00",
+  "protocol_sha256": "ccd04370ac789bdf4425510601a36439cac7f0a3ee2fac9708751ee85e03b46f"
+}

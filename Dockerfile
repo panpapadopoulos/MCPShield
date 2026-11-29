@@ -10,11 +10,14 @@ WORKDIR /app
 COPY requirements*.txt ./
 RUN pip install --no-cache-dir -r requirements.txt
 COPY shield/ ./shield/
+COPY research/ ./research/
 COPY scripts/ ./scripts/
 COPY data/provenance.json ./data/provenance.json
 COPY data/authored_scenarios.json data/coverage-manifest.json ./data/
+COPY data/reproduction/ ./data/reproduction/
 RUN python scripts/fetch_corpus.py && python -m shield.dataset
 COPY --from=frontend /ui/dist ./frontend/dist/
+COPY artifacts/ ./artifacts/
 RUN useradd --uid 10001 --create-home shield && mkdir -p results && chown -R shield:shield /app
 USER shield
 EXPOSE 8000
