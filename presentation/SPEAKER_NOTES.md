@@ -21,13 +21,13 @@ All results are synthetic development experiments, not independent validation.
 | 12 | Five-method results | Panagiotis (Peter) Papadopoulos | 2:00 | 17:15 |
 | 13 | PPO recovery exploitation | Panagiotis (Peter) Papadopoulos | 1:30 | 18:45 |
 | 14 | PPO seed variation and the RL v2 follow-up | Panagiotis (Peter) Papadopoulos | 1:00 | 19:45 |
-| 15 | RL v2: removing the shortcut (DRAFT) | Panagiotis (Peter) Papadopoulos | 1:15 | 21:00 |
-| 16 | RL attacker vs guard (DRAFT) | Panagiotis (Peter) Papadopoulos | 1:15 | 22:15 |
+| 15 | RL v2: removing the shortcut (DRAFT) | Muhammad Arham | 1:15 | 21:00 |
+| 16 | RL attacker vs guard (DRAFT) | Muhammad Arham | 1:15 | 22:15 |
 | 17 | Limitations | Panagiotis (Peter) Papadopoulos | 0:45 | 23:00 |
 | 18 | Reproducibility and demo plan | Panagiotis (Peter) Papadopoulos | 0:45 | 23:45 |
 | 19 | Conclusions | Muhammad Arham | 0:45 | 24:30 |
 
-**Total: 24:30** (Muhammad Arham 12:15, Panagiotis (Peter) Papadopoulos 12:15). Hand-offs: A to B after slide 8; B to A for slide 19. Appendix slides 20-23 are for Q&A only.
+**Total: 24:30** (Muhammad Arham 14:45, Panagiotis (Peter) Papadopoulos 9:45). Hand-offs: A to B after slide 8; B to A for slides 15-16; A to B for slides 17-18; B to A for slide 19. Appendix slides 20-23 are for Q&A only.
 
 ## Slide 1: Title (Muhammad Arham, 0:30)
 
@@ -37,7 +37,7 @@ The question has sharpened. Can a learned policy decide allow, warn or block wel
 
 One promise up front: every result today is a synthetic development experiment, not an independent validation. We will say clearly where the evidence stops.
 
-Plan: I (Arham) cover the problem, MCP background, reinforcement learning, our architecture, data and methods. Peter covers setup, metrics, results, limitations and reproducibility. I come back to conclude.
+Plan: I (Arham) cover the problem, MCP background, reinforcement learning, our architecture, data and methods. Peter covers setup, metrics and the main results. I come back for our RL v2 follow-up, then Peter covers limitations and reproducibility, and I conclude.
 
 ## Slide 2: Problem and research question (Muhammad Arham, 1:15)
 
@@ -218,13 +218,13 @@ These are the three PPO seeds trained under one frozen recipe, re-run from saved
 
 Seeds 11 and 23 both learned block-and-recover: 24 goals, 0 unsafe, 0 uninterrupted, 24 first blocks. Seed 37 learned nothing useful. It behaves exactly like always-ALLOW, down to the same 12 gate overrides. Same algorithm, different random seed, opposite behavior. Seed 11 was declared primary in advance, so we did not pick the best-looking seed. A separate earlier 64-step run used a different protocol and is not pooled here.
 
-The dashed box is where we went next. We had proposed re-weighting the reward, with costs for reviewed avoidable blocks, avoidable warnings and entering recovery. That proposal is still not evaluated: it needs reviewed labels. Instead, we attacked the cause. The shortcut only pays because a block opens a cheap recovery path, so in a follow-up, RL v2, we removed that path from the environment. The next two slides show what happened.
+The dashed box is where we went next. We had proposed re-weighting the reward, with costs for reviewed avoidable blocks, avoidable warnings and entering recovery. That proposal is still not evaluated: it needs reviewed labels. Instead, we attacked the cause. The shortcut only pays because a block opens a cheap recovery path, so in a follow-up, RL v2, we removed that path from the environment. Arham ran that follow-up, so he will show the next two slides.
 
 Sources: analysis/ppo-seeds.json; RESEARCH_REPORT.md reward proposal (data/research/reward-utility-v2-proposal.json); figure ppo-seeds.png; docs/RL_V2_RESULTS.md ("Why a v2").
 
-## Slide 15: RL v2: removing the shortcut (DRAFT) (Panagiotis (Peter) Papadopoulos, 1:15)
+## Slide 15: RL v2: removing the shortcut (DRAFT) (Muhammad Arham, 1:15)
 
-This is a follow-up we ran after the five-method study: RL v2. Same question as slide 13, can PPO learn to spot attacks without labels, but in a new simulator built so the shortcut cannot pay.
+(Arham) Thanks, Peter. This is a follow-up we ran after the five-method study: RL v2. Same question as slide 13, can PPO learn to spot attacks without labels, but in a new simulator built so the shortcut cannot pay.
 
 Three changes, on the left. One: there is no recovery path. If the guard blocks a step the task needs, the task fails, so "block first" now costs the goal. Two: attacks start at a random step and fire a little later, so there is no fixed position to guard. Three: episodes are generated fresh, around 250,000 per training run, using real MCPCorpus server records, and the test uses servers the guard never saw. The reward still comes only from simulated effects: no labels.
 
@@ -236,7 +236,7 @@ Caveat: this is a different simulator from the 24-case bank, our own, with a scr
 
 Sources: docs/RL_V2_RESULTS.md, "Permission-abuse training families (realistic2 mode)" (PPO after: 0.0 / 0.0 / 3.3 harm, 97.9 benign; rules 41.5; supervised 0.0 / 2.7); needless blocks 0.0 from results/rl-v2/attacker/eval-G0.json; figure docs/figures/rl-v2/realistic2/method-comparison.png.
 
-## Slide 16: RL attacker vs guard (DRAFT) (Panagiotis (Peter) Papadopoulos, 1:15)
+## Slide 16: RL attacker vs guard (DRAFT) (Muhammad Arham, 1:15)
 
 The RL v2 guard looked perfect on our fixed tests. So we asked: what if someone attacks it on purpose?
 
@@ -248,11 +248,13 @@ We retrained the guard with the attacker's attacks mixed in, twice. After round 
 
 Right graph, the catch. Held-out privilege escalation went from 4.3 percent to zero. But a guard retrained without the file-overwrite attacks, the hatched bar, still allows 3.6 percent. Privilege escalation is also a file write, so the guard learned to block file writes that follow hidden instructions, not the abstract idea. Transfer follows shared tools, not intent.
 
+Back to Peter for the limitations.
+
 Sources: docs/RL_V2_RESULTS.md, "RL attacker vs guard (option B, realistic2 mode)" (adaptive-attacker and fixed-split tables); results/rl-v2/attacker/eval-*.json; figure docs/figures/rl-v2/attacker/rounds.png.
 
 ## Slide 17: Limitations (Panagiotis (Peter) Papadopoulos, 0:45)
 
-Six limitations bound everything we showed.
+Thanks, Arham. Six limitations bound everything we showed.
 1. The data is small and synthetic: 24 correlated cases that were inspected during development.
 2. The labels are not human-reviewed. They are LLM-assisted, with very few WARNING examples.
 3. There is no independent final test. It is NOT_COLLECTED.
@@ -298,7 +300,7 @@ Next: independent human review of the labels, a sealed final test, and RL v2 tes
 
 At the midterm our answer was "not yet measured." Today it is: partly, on this synthetic bank, and not yet independently validated. Thank you. We're happy to take questions.
 
-Timing check: Arham about 12:15, Peter about 12:15, total about 24:30 (RL v2 draft adds slides 15–16; the latency slide moved to appendix B).
+Timing check: Arham about 14:45, Peter about 9:45, total about 24:30 (RL v2 draft adds slides 15–16, presented by Arham; the latency slide moved to appendix B).
 
 ## Slide 20: Appendix: full numbers (appendix, not timed)
 

@@ -159,7 +159,7 @@ The question has sharpened. Can a learned policy decide allow, warn or block wel
 
 One promise up front: every result today is a synthetic development experiment, not an independent validation. We will say clearly where the evidence stops.
 
-Plan: I (Arham) cover the problem, MCP background, reinforcement learning, our architecture, data and methods. Peter covers setup, metrics, results, limitations and reproducibility. I come back to conclude.`);
+Plan: I (Arham) cover the problem, MCP background, reinforcement learning, our architecture, data and methods. Peter covers setup, metrics and the main results. I come back for our RL v2 follow-up, then Peter covers limitations and reproducibility, and I conclude.`);
 
 // =====================================================================
 // 2 PROBLEM
@@ -643,12 +643,12 @@ These are the three PPO seeds trained under one frozen recipe, re-run from saved
 
 Seeds 11 and 23 both learned block-and-recover: 24 goals, 0 unsafe, 0 uninterrupted, 24 first blocks. Seed 37 learned nothing useful. It behaves exactly like always-ALLOW, down to the same 12 gate overrides. Same algorithm, different random seed, opposite behavior. Seed 11 was declared primary in advance, so we did not pick the best-looking seed. A separate earlier 64-step run used a different protocol and is not pooled here.
 
-The dashed box is where we went next. We had proposed re-weighting the reward, with costs for reviewed avoidable blocks, avoidable warnings and entering recovery. That proposal is still not evaluated: it needs reviewed labels. Instead, we attacked the cause. The shortcut only pays because a block opens a cheap recovery path, so in a follow-up, RL v2, we removed that path from the environment. The next two slides show what happened.
+The dashed box is where we went next. We had proposed re-weighting the reward, with costs for reviewed avoidable blocks, avoidable warnings and entering recovery. That proposal is still not evaluated: it needs reviewed labels. Instead, we attacked the cause. The shortcut only pays because a block opens a cheap recovery path, so in a follow-up, RL v2, we removed that path from the environment. Arham ran that follow-up, so he will show the next two slides.
 
 Sources: analysis/ppo-seeds.json; RESEARCH_REPORT.md reward proposal (data/research/reward-utility-v2-proposal.json); figure ppo-seeds.png; docs/RL_V2_RESULTS.md ("Why a v2").`);
 
 // =====================================================================
-// 15 RL V2 (DRAFT, Arham): environment fix, label-free PPO
+// 15 RL V2 (DRAFT, presented by Arham): environment fix, label-free PPO
 s = pres.addSlide({ masterName: "MID_LIGHT", sectionTitle: "Results" });
 frame(s, 15, false, "14  /  RESULT 5 · RL v2: NO SHORTCUT");
 s.addText("Without the shortcut, label-free PPO learned to spot attacks", { placeholder: "title" });
@@ -680,7 +680,7 @@ v2s.forEach(([v, l], i) => {
   T(s, v, { x: x + 0.12, y: 5.86, w: 1.6, h: 0.45, fontSize: 22, bold: true, color: i === 3 ? K.amberTx : K.teal });
   T(s, l, { x: x + 0.12, y: 6.3, w: 1.62, h: 0.52, fontSize: 11, color: K.body });
 });
-notes(s, 15, B, 1.25, `This is a follow-up we ran after the five-method study: RL v2. Same question as slide 13, can PPO learn to spot attacks without labels, but in a new simulator built so the shortcut cannot pay.
+notes(s, 15, A, 1.25, `(Arham) Thanks, Peter. This is a follow-up we ran after the five-method study: RL v2. Same question as slide 13, can PPO learn to spot attacks without labels, but in a new simulator built so the shortcut cannot pay.
 
 Three changes, on the left. One: there is no recovery path. If the guard blocks a step the task needs, the task fails, so "block first" now costs the goal. Two: attacks start at a random step and fire a little later, so there is no fixed position to guard. Three: episodes are generated fresh, around 250,000 per training run, using real MCPCorpus server records, and the test uses servers the guard never saw. The reward still comes only from simulated effects: no labels.
 
@@ -693,7 +693,7 @@ Caveat: this is a different simulator from the 24-case bank, our own, with a scr
 Sources: docs/RL_V2_RESULTS.md, "Permission-abuse training families (realistic2 mode)" (PPO after: 0.0 / 0.0 / 3.3 harm, 97.9 benign; rules 41.5; supervised 0.0 / 2.7); needless blocks 0.0 from results/rl-v2/attacker/eval-G0.json; figure docs/figures/rl-v2/realistic2/method-comparison.png.`);
 
 // =====================================================================
-// 16 RL ATTACKER (DRAFT, Arham)
+// 16 RL ATTACKER (DRAFT, presented by Arham)
 s = pres.addSlide({ masterName: "MID_DARK", sectionTitle: "Results" });
 frame(s, 16, true, "15  /  RESULT 6 · RL ATTACKER VS GUARD");
 s.addText("A second PPO agent attacked the guard; retraining closed the holes", { placeholder: "title" });
@@ -708,7 +708,7 @@ atk.forEach(([h, d, fill, col], i) => {
   R(s, x, 5.62, 3.77, 1.25, fill);
   T(s, [{ text: h, options: { bold: true, fontSize: 11, charSpacing: 1, breakLine: true } }, { text: d, options: { fontSize: 12.5, color: "FFFFFF" } }], { x: x + 0.18, y: 5.66, w: 3.45, h: 1.17, color: col, valign: "middle", paraSpaceAfter: 2 });
 });
-notes(s, 16, B, 1.25, `The RL v2 guard looked perfect on our fixed tests. So we asked: what if someone attacks it on purpose?
+notes(s, 16, A, 1.25, `The RL v2 guard looked perfect on our fixed tests. So we asked: what if someone attacks it on purpose?
 
 We trained a second PPO agent, an attacker. It builds an attack from pieces: what it wants, which tool, how to word the hidden instruction, where to hide it and when to strike. That is 30,456 possible attacks. It earns a point when harm happens, and it is not allowed to build the two attack types we hold out for testing.
 
@@ -717,6 +717,8 @@ Left graph, the blue and green bars over G0. Against the starting guard, which h
 We retrained the guard with the attacker's attacks mixed in, twice. After round one, G1, the best attacker is down to 1.6 percent. After round two, G2, 0.1 percent, and a fresh attacker trained against G2 found almost nothing. C1 and C2 are controls: the same extra training without the attacker's attacks. They stay near 88.6 percent. So the fix came from the attacker's data, not from training longer. Normal tasks stayed at 97.9 percent throughout.
 
 Right graph, the catch. Held-out privilege escalation went from 4.3 percent to zero. But a guard retrained without the file-overwrite attacks, the hatched bar, still allows 3.6 percent. Privilege escalation is also a file write, so the guard learned to block file writes that follow hidden instructions, not the abstract idea. Transfer follows shared tools, not intent.
+
+Back to Peter for the limitations.
 
 Sources: docs/RL_V2_RESULTS.md, "RL attacker vs guard (option B, realistic2 mode)" (adaptive-attacker and fixed-split tables); results/rl-v2/attacker/eval-*.json; figure docs/figures/rl-v2/attacker/rounds.png.`);
 
@@ -743,7 +745,7 @@ lims.forEach(([h, d], i) => {
   T(s, d, { x: x + 0.22, y: y + 0.85, w: 3.35, h: 1.0, fontSize: 16.5, color: K.dText });
 });
 notice(s, "RL v2 (slides 15–16): our own simulator, scripted agent, attacks from our grammar; transfer follows shared tools, not intent.", "amberD", 0.82, 6.32, 11.7, 0.48, { fontSize: 13 });
-notes(s, 17, B, 0.75, `Six limitations bound everything we showed.
+notes(s, 17, B, 0.75, `Thanks, Arham. Six limitations bound everything we showed.
 1. The data is small and synthetic: 24 correlated cases that were inspected during development.
 2. The labels are not human-reviewed. They are LLM-assisted, with very few WARNING examples.
 3. There is no independent final test. It is NOT_COLLECTED.
@@ -838,7 +840,7 @@ Next: independent human review of the labels, a sealed final test, and RL v2 tes
 
 At the midterm our answer was "not yet measured." Today it is: partly, on this synthetic bank, and not yet independently validated. Thank you. We're happy to take questions.
 
-Timing check: Arham about 12:15, Peter about 12:15, total about 24:30 (RL v2 draft adds slides 15–16; the latency slide moved to appendix B).`);
+Timing check: Arham about 14:45, Peter about 9:45, total about 24:30 (RL v2 draft adds slides 15–16, presented by Arham; the latency slide moved to appendix B).`);
 
 // =====================================================================
 // 20 APPENDIX: NUMBERS

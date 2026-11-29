@@ -16,12 +16,12 @@ geometry, eyebrow labels, progress-bar footer and logos were measured from that 
 
 > **DRAFT branch `rl/v2-final-slides-draft` (Arham, Nov 29, 2026), for Peter's review.** Adds two RL v2
 > slides after the PPO seed slide: **15** (RL v2: removing the shortcut) and **16** (RL attacker vs guard), presented by
-> Peter (swap if Arham presents them). The latency slide moved to the appendix (**appendix B, slide 21**) to save time.
+> Arham. The latency slide moved to the appendix (**appendix B, slide 21**) to save time.
 > Also edits the seed slide's dashed box (14; the reward revision stays "not evaluated"; RL v2 fixed the environment
 > instead), adds an RL v2 bar to Limitations (17), and updates Conclusions (19), Q&A (22) and References (23).
 > Slides 1–12 are unchanged apart from the page counter. RL v2 numbers come from `docs/RL_V2_RESULTS.md`;
 > `verify_numbers.py` checks them against `results/rl-v2/` when that folder exists (it is git-ignored).
-> **Timing is now about 24:30** (Arham 12:15, Peter 12:15): the seed, limitations and reproducibility slides were
+> **Timing is now about 24:30** (Arham 14:45, Peter 9:45): the seed, limitations and reproducibility slides were
 > shortened. **The PDF has not been re-exported**: run `source/export_pdf.ps1` after review.
 
 Original timing: 23:30 total. Muhammad Arham 12:15 (slides 1–8 and 18); Panagiotis (Peter)
