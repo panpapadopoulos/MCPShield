@@ -10,7 +10,7 @@ titles = {
     6: "MCPShield architecture", 7: "Data provenance and annotation", 8: "Five methods",
     9: "Experimental setup", 10: "Security and utility metrics", 11: "MiniLM training (loss vs. accuracy)",
     12: "Five-method results", 13: "PPO recovery exploitation", 14: "PPO seed variation and the RL v2 follow-up",
-    15: "RL v2: removing the shortcut (DRAFT)", 16: "RL attacker vs guard (DRAFT)", 17: "Limitations",
+    15: "RL v2: removing the shortcut", 16: "RL attacker vs guard", 17: "Limitations",
     18: "Reproducibility and demo plan", 19: "Conclusions", 20: "Appendix: full numbers",
     21: "Appendix: latency cost", 22: "Appendix: Q&A", 23: "Appendix: references",
 }
