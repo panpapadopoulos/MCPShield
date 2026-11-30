@@ -1,11 +1,11 @@
-# MCPShield final presentation
+﻿# MCPShield final presentation
 
 Styled after the October 20, 2026 midterm deck (`MCPShield_Oct20_2026.pptx`). Its colors,
 geometry, eyebrow labels, progress-bar footer and logos were measured from that file.
 
 | File | Purpose |
 | --- | --- |
-| `MCPShield_Final_Presentation.pptx` | Editable 16:9 deck: 19 timed slides + 4 appendix slides, speaker notes embedded |
+| `MCPShield_Final_Presentation.pptx` | Editable 16:9 deck: 19 timed slides, a thank-you slide and 4 appendix slides, speaker notes embedded |
 | `MCPShield_Final_Presentation.pdf` | PDF export rendered by PowerPoint |
 | `SPEAKER_NOTES.md` | Timing plan, presenter assignments and full script with sources |
 | `source/build_deck.js` | Deck generator (pptxgenjs); edit here and rebuild, or edit the .pptx directly |
@@ -14,14 +14,16 @@ geometry, eyebrow labels, progress-bar footer and logos were measured from that 
 | `source/make_notes_md.py` | Regenerates `SPEAKER_NOTES.md` from `source/speaker-notes.json` |
 | `source/export_pdf.ps1` | Exports the PDF (and optional PNGs) through installed PowerPoint |
 
-Final version (merged November 30, 2026). 19 timed slides, about 23:15 in total:
-Panagiotis (Peter) Papadopoulos presents slides 1–9 (about 11:45) and Muhammad Arham
-presents slides 10–19 (about 11:30), with one hand-off after slide 9. Slide minutes are
-set from the spoken notes at roughly 140 words per minute.
+Final version for a 20-minute slot. 20 timed slides, about 19:30 in total:
+Panagiotis (Peter) Papadopoulos presents slides 1–9 (about 9:45) and Muhammad Arham
+presents slides 10–20 (about 9:45), with one hand-off after slide 9. Slide 20 is the
+thank-you slide, left up for questions; there is no live demo during the talk. The spoken notes
+run about 17:30 at roughly 140 words per minute; the remaining time covers pointing at
+graphs and transitions.
 
 Slides 15–16 (added by Arham) present the RL v2 follow-up: label-free PPO in a
 procedural simulator with no recovery shortcut, and an RL attacker against that guard.
-The latency slide is appendix B (slide 21). RL v2 numbers come from
+The latency slide is appendix B (slide 22); the appendix is slides 21–24. RL v2 numbers come from
 `docs/RL_V2_RESULTS.md`; `verify_numbers.py` checks them against `results/rl-v2/` only
 where that folder exists, because it is not in Git.
 
@@ -52,8 +54,6 @@ powershell -File presentation/source/export_pdf.ps1
 
 ## Open items before December 1
 
-- Capture backup screenshots of the actual-results Evaluation panel for the demo.
-  The images in `.local/final-app-qa/` show a UI QA fixture, not results.
 - Rehearse with a timer.
 - Fonts: the midterm named Inter, which is not installed on this machine and rendered as
   Calibri. This deck uses Calibri so it looks the same everywhere.
