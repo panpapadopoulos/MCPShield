@@ -31,7 +31,7 @@ for n in notes:
     by[n["presenter"]] = by.get(n["presenter"], 0) + n["minutes"]
     out.append(f"| {n['n']} | {titles[n['n']]} | {n['presenter']} | {mmss(n['minutes'])} | {mmss(cum)} |")
 out += ["", f"**Total: {mmss(cum)}** ({', '.join(f'{k} {mmss(v)}' for k, v in by.items())}). "
-        "Hand-offs: A to B after slide 8; B to A for slides 15-16; A to B for slides 17-18; B to A for slide 19. Appendix slides 20-23 are for Q&A only.", ""]
+        "Hand-off: B to A after slide 9 (Peter presents 1-9, Arham presents 10-19). Appendix slides 20-23 are for Q&A only.", ""]
 for n in notes:
     head = f"{n['presenter']}, {mmss(n['minutes'])}" if n["presenter"] else "appendix, not timed"
     out += [f"## Slide {n['n']}: {titles[n['n']]} ({head})", "", n["body"].strip(), ""]
