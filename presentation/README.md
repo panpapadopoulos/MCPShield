@@ -15,10 +15,10 @@ geometry, eyebrow labels, progress-bar footer and logos were measured from that 
 | `source/export_pdf.ps1` | Exports the PDF (and optional PNGs) through installed PowerPoint |
 
 Final version for a 20-minute slot. 20 timed slides, about 19:30 in total:
-Panagiotis (Peter) Papadopoulos presents slides 1–9 (about 9:45) and Muhammad Arham
-presents slides 10–20 (about 9:45), with one hand-off after slide 9. Slide 20 is the
+Panagiotis (Peter) Papadopoulos presents slides 1–9 (about 9:30) and Muhammad Arham
+presents slides 10–20 (about 10:00), with one hand-off after slide 9. Slide 20 is the
 thank-you slide, left up for questions; there is no live demo during the talk. The spoken notes
-run about 17:30 at roughly 140 words per minute; the remaining time covers pointing at
+are written to be said aloud and run about 18:20 at roughly 140 words per minute; the remaining time covers pointing at
 graphs and transitions.
 
 Slides 15–16 (added by Arham) present the RL v2 follow-up: label-free PPO in a
