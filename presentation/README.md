@@ -1,4 +1,4 @@
-﻿# MCPShield final presentation
+# MCPShield final presentation
 
 Styled after the October 20, 2026 midterm deck (`MCPShield_Oct20_2026.pptx`). Its colors,
 geometry, eyebrow labels, progress-bar footer and logos were measured from that file.
@@ -14,9 +14,9 @@ geometry, eyebrow labels, progress-bar footer and logos were measured from that 
 | `source/make_notes_md.py` | Regenerates `SPEAKER_NOTES.md` from `source/speaker-notes.json` |
 | `source/export_pdf.ps1` | Exports the PDF (and optional PNGs) through installed PowerPoint |
 
-Final version for a 20-minute slot. 20 timed slides, about 19:30 in total:
-Panagiotis (Peter) Papadopoulos presents slides 1–9 (about 9:30) and Muhammad Arham
-presents slides 10–20 (about 10:00), with one hand-off after slide 9. Slide 20 is the
+Final version for the 20-minute minimum (at least 10 minutes each). 20 timed slides, about 21:00 in total:
+Panagiotis (Peter) Papadopoulos presents slides 1–9 (about 10:15) and Muhammad Arham
+presents slides 10–20 (about 10:45), with one hand-off after slide 9. Slide 20 is the
 thank-you slide, left up for questions; there is no live demo during the talk. The spoken notes
 are written to be said aloud and run about 18:20 at roughly 140 words per minute; the remaining time covers pointing at
 graphs and transitions.
