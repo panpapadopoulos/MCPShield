@@ -24,8 +24,8 @@ graphs and transitions.
 Slides 15–16 (added by Arham) present the RL v2 follow-up: label-free PPO in a
 procedural simulator with no recovery shortcut, and an RL attacker against that guard.
 The latency slide is appendix B (slide 22); the appendix is slides 21–24. RL v2 numbers come from
-`docs/RL_V2_RESULTS.md`; `verify_numbers.py` checks them against `results/rl-v2/` only
-where that folder exists, because it is not in Git.
+`docs/RL_V2_RESULTS.md`; `verify_numbers.py` checks them against six result files in `results/rl-v2/`
+(`attacker/eval-{G0,C2,G1,G2,G1x}.json` and `realistic2/evaluation.json`). Those six are in Git; the rest of that folder is not.
 
 Slide 18 reports the current test suite (201 unit tests and 23 RL v2 pytest tests pass,
 13 optional skips) and the November 29 same-machine retraining, which reproduced the

@@ -294,8 +294,9 @@ through a web search" attacks (2.4% → 0.4%).
 | Code | `rl/` (world, environment, training, probes, charts, attacker) |
 | Run the attacker rounds | `bash rl/attacker_rounds.sh` |
 | Tests | `tests/test_rl_env.py`, `tests/test_rl_attacker.py` (23 tests; run with `python -m pytest`, as CI does) |
-| Raw results and trained models | `results/rl-v2/` (not in Git) |
+| Raw results and trained models | `results/rl-v2/` (not in Git, except the six result files the slides are checked against) |
 
 Peter approved the work on November 30, 2026: it is merged into `main` and presented on
-slides 15-16 of the final deck. The numbers on those slides come from `results/rl-v2/`,
-which is not in Git, so they cannot yet be re-checked from a fresh clone.
+slides 15-16 of the final deck. The numbers on those slides come from `results/rl-v2/`.
+The six result files they use (`attacker/eval-{G0,C2,G1,G2,G1x}.json` and `realistic2/evaluation.json`) are in Git, so
+`python presentation/source/verify_numbers.py` re-checks them from a fresh clone.

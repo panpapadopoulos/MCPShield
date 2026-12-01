@@ -682,7 +682,7 @@ be measured cleanly. After that, **D** (a real LLM agent for evaluation), then *
 | `tests/test_rl_env.py` | 15 tests: determinism, no recovery path, disjoint splits, gate behavior, frozen episode streams, realistic-mode checks |
 | `tests/test_rl_attacker.py` | 8 tests: held-out types can't be built, oracle solves every attack, rewards, novelty, pool mixing |
 | `docs/RL_V2_RESULTS.md` | Full results tables and findings |
-| `results/rl-v2/` | Raw evaluation JSON, model checkpoints, logs (ignored by Git) |
+| `results/rl-v2/` | Raw evaluation JSON, model checkpoints, logs (ignored by Git, except the six eval JSONs used to verify slides 15-16) |
 
 Rerun commands are in [RL_V2_RESULTS.md § Reproduce](RL_V2_RESULTS.md#reproduce).
 

@@ -590,7 +590,8 @@ ATT_EPS=300000 bash rl/attacker_rounds.sh
 .local/rl-venv/bin/python -m rl.figures attacker                      # rounds.png, attacker-curves.png
 ```
 
-Raw results, checkpoints and logs are written to `results/rl-v2/`, which is ignored by Git.
+Raw results, checkpoints and logs are written to `results/rl-v2/`, which is ignored by Git,
+except the six result files that `presentation/source/verify_numbers.py` checks (`attacker/eval-{G0,C2,G1,G2,G1x}.json` and `realistic2/evaluation.json`).
 The numbers in this document were not re-derived from a fresh clone: they come from those
 local results.
 

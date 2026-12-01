@@ -98,7 +98,7 @@ if (R2 / "attacker/eval-G0.json").exists():
     r2 = json.loads((R2 / "realistic2/evaluation.json").read_text(encoding="utf-8"))
     checks.append(("v2 realistic2 evaluation.json present (rules 41.5 / supervised 0.0, 2.7: see docs/RL_V2_RESULTS.md)", True, None, None))
 else:
-    print("SKIP RL v2 checks: results/rl-v2/ not present (git-ignored; regenerate with rl/attacker_rounds.sh)")
+    print("SKIP RL v2 checks: results/rl-v2/ eval files missing (they are committed; check your checkout, or regenerate with rl/attacker_rounds.sh)")
 
 bad = [x for x in checks if not x[1]]
 for label, ok, got, want in checks:
