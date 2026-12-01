@@ -30,8 +30,10 @@ python scripts/check_server.py
 The second command starts and stops its own local server and requires a built
 frontend. The suite includes checks for every exported file's SHA-256 and a
 fresh-clone result-loading test without `.local` or model weights. Current
-discovery: 212 tests; 201 pass and 11 optional optimizer integration tests skip
-when Gymnasium and the pinned corpus cache are available. Without Gymnasium,
+discovery: 214 tests; 201 pass and 13 skip when Gymnasium and the pinned corpus cache
+are available (11 optional optimizer integration tests, plus the two pytest-style RL v2
+modules). Run those with `python -m pytest tests/test_rl_env.py tests/test_rl_attacker.py`
+(23 tests, numpy and gymnasium only). Without Gymnasium,
 five more checks skip; without the corpus, the reconstruction check also skips.
 
 To rerun the historical baseline/rules experiment, use a new output path:

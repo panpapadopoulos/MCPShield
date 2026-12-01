@@ -1,6 +1,7 @@
 # RL v2 explained: method, dataset, setup and experiments
 
-A plain-language guide to the label-free PPO guard built on branch `rl/procedural-ppo-v2`.
+A plain-language guide to the label-free PPO guard in `rl/` (developed on branch
+`rl/procedural-ppo-v2`, merged into `main` on November 30, 2026).
 For the full results tables, see [RL_V2_RESULTS.md](RL_V2_RESULTS.md).
 
 ---
@@ -655,7 +656,7 @@ These are the realistic options, roughly in order of how much they would strengt
 | ~~**E. More attack families (quick test)**~~ | **Done:** two permission-abuse training families (experiment 8). Learned fully, about 40% transfer to held-out privilege escalation | — | Showed hand-added attack types generalize weakly |
 | **E2. More held-out families** | Add 3-4 new held-out families that the gate can't catch | Small | Makes the generalization test stronger |
 | **F. Human labels later** | Have people review a small, sealed test set, not training data | Small, but needs reviewers | Independent validation of the evaluation |
-| **G. Integrate with the project** | Dashboard panel, merge with the research branch, mention in slides | Small–medium | Needs Peter's OK; the Dec 1 deck is already frozen |
+| **G. Integrate with the project** | Dashboard panel, merge with the research branch, mention in slides | Small–medium | **Partly done (Nov 30):** merged into `main` and on final slides 15-16; no dashboard panel |
 
 **Suggested path (updated):** A, A2, A3, A4, B, C and E are done. The guard matches the
 oracle on seen attack types and new servers, and after the attacker rounds a fresh attacker

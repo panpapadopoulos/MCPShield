@@ -1,4 +1,10 @@
 """Tests for the attack grammar and the RL attacker env (option B)."""
+import sys
+import unittest
+
+if "pytest" not in sys.modules:  # pytest-style tests: `python -m unittest discover` skips them
+    raise unittest.SkipTest("RL v2 tests use pytest: python -m pytest tests/test_rl_env.py tests/test_rl_attacker.py")
+
 from pathlib import Path
 import random
 

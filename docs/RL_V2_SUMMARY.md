@@ -6,7 +6,8 @@ when we added an "RL attacker" (option B). For the full details, see
 [RL_V2_RESULTS.md](RL_V2_RESULTS.md) (all numbers). The original attacker plan is in
 [RL_ATTACKER_PLAN.md](RL_ATTACKER_PLAN.md).
 
-All code is on branch `rl/procedural-ppo-v2`, in the `rl/` folder.
+All code is in the `rl/` folder. It was developed on branch `rl/procedural-ppo-v2` and merged
+into `main` on November 30, 2026.
 
 ---
 
@@ -292,7 +293,9 @@ through a web search" attacks (2.4% → 0.4%).
 | Charts | `docs/figures/rl-v2/` (attacker charts in `docs/figures/rl-v2/attacker/`) |
 | Code | `rl/` (world, environment, training, probes, charts, attacker) |
 | Run the attacker rounds | `bash rl/attacker_rounds.sh` |
-| Tests | `tests/test_rl_env.py`, `tests/test_rl_attacker.py` (78 tests in the full suite pass) |
+| Tests | `tests/test_rl_env.py`, `tests/test_rl_attacker.py` (23 tests; run with `python -m pytest`, as CI does) |
 | Raw results and trained models | `results/rl-v2/` (not in Git) |
 
-Merging into `main`, pushing the branch, or adding this to the slides needs Peter's OK.
+Peter approved the work on November 30, 2026: it is merged into `main` and presented on
+slides 15-16 of the final deck. The numbers on those slides come from `results/rl-v2/`,
+which is not in Git, so they cannot yet be re-checked from a fresh clone.

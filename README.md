@@ -36,6 +36,7 @@ Offline research data development: see [Phase 2A data tools](docs/RESEARCH_DATA.
 The next collection and blind review packages are described in [dataset expansion](docs/DATASET_EXPANSION.md).
 Supervised and sequential environment interfaces: [learning foundations](docs/LEARNING_FOUNDATIONS.md).
 Bounded technical PPO checks: [PPO infrastructure](docs/PPO_INFRASTRUCTURE.md).
+RL v2 follow-up (label-free PPO guard in a procedural simulator, plus an RL attacker; code in `rl/`): [summary](docs/RL_V2_SUMMARY.md), [results](docs/RL_V2_RESULTS.md).
 The separate pilot remains unreviewed. [Trained PPO development diagnostics](docs/TRAINED_DEVELOPMENT_RESULTS.md) are available; independently reviewed training and final scientific comparisons remain NOT RUN.
 LLM-assisted development training and the five-method development comparison
 are complete, as detailed in the report.
@@ -94,7 +95,7 @@ python -m shield.experiments --split test --repeats 3 --output results/evaluatio
 
 The default report runs baseline and rules. LLM and hybrid remain **NOT RUN** unless opted into with model/credentials. The legacy synthetic smoke command remains available: python -m shield.benchmark.
 
-The current source suite contains212 tests. With Gymnasium and the pinned corpus installed, discovery skips11 optional
+The current source suite contains 214 unittest tests plus 23 pytest-style RL v2 tests (`python -m pytest tests/test_rl_env.py tests/test_rl_attacker.py`). With Gymnasium and the pinned corpus installed, unittest discovery skips the two RL v2 modules and 11 optional
 optimizer integration checks; these require an explicit opt-in and perform only
 synthetic software checks, not scientific training. See the clone-ready
 [teammate guide](docs/TEAM_HANDOFF.md) for isolated ML dependencies and current

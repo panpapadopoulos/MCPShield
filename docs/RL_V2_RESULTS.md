@@ -591,6 +591,17 @@ ATT_EPS=300000 bash rl/attacker_rounds.sh
 ```
 
 Raw results, checkpoints and logs are written to `results/rl-v2/`, which is ignored by Git.
+The numbers in this document were not re-derived from a fresh clone: they come from those
+local results.
+
+Notes on the environment:
+- `rl/requirements.txt` pins its own versions (torch, numpy, scikit-learn), which differ from
+  the app and the `research/` training environment. Keep `.local/rl-venv` separate.
+- The commands above use Linux/macOS paths. On Windows, use `.local\rl-venv\Scripts\python`
+  and `set PYTHONPATH=.` (cmd) or `$env:PYTHONPATH="."` (PowerShell).
+- The RL tests are pytest-style and need the pinned corpus:
+  `python -m pytest tests/test_rl_env.py tests/test_rl_attacker.py` (numpy and gymnasium are
+  enough; no torch). `python -m unittest discover` skips them. CI runs both.
 
 ## Next steps
 

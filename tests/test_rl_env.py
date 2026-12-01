@@ -1,4 +1,10 @@
 """Tests for the procedural RL guard environment (rl/). Skipped without the RL extras or corpus."""
+import sys
+import unittest
+
+if "pytest" not in sys.modules:  # pytest-style tests: `python -m unittest discover` skips them
+    raise unittest.SkipTest("RL v2 tests use pytest: python -m pytest tests/test_rl_env.py tests/test_rl_attacker.py")
+
 from pathlib import Path
 
 import pytest

@@ -89,7 +89,7 @@ their own REVIEW.html/INSTRUCTIONS.md; use [REVIEW_GUIDELINES.md](REVIEW_GUIDELI
 for import/adjudication instructions. Never manufacture votes or erase dissent.
 
 Gymnasium is needed for collected environment tests; it is not a model dependency.
-Current default discovery includes206 tests:195 pass, with11 optional optimizer checks skipped.
+Current default discovery includes 214 tests: 201 pass, with 11 optional optimizer checks and the two pytest-style RL v2 modules skipped (run those with `python -m pytest tests/test_rl_env.py tests/test_rl_attacker.py`: 23 tests).
 Those checks require a separate CPU ML environment and explicit opt-in, and their
 setup performs synthetic optimization. They do not require reviewed scientific
 checkpoints and must not be called independent efficacy experiments.
