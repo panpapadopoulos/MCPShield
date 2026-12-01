@@ -75,7 +75,8 @@ eq("comparison checksum", comp["comparison_sha256"][:8], "4df90596")
 eq("qwen digest", comp["models"]["pretrained_qwen"]["sha256"][:8], "357c53fb")
 eq("ppo primary seed", comp["models"]["ppo"]["seed"], 11)
 
-# RL v2 draft slides 16-17 (results/rl-v2/ is git-ignored: checked only where it exists)
+# RL v2 draft slides 15-16. results/rl-v2/ is git-ignored, but the six eval JSONs used here are
+# force-added to the repo so these checks run on a fresh clone.
 R2 = Path("results/rl-v2")
 if (R2 / "attacker/eval-G0.json").exists():
     def mean(xs):

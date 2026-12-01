@@ -1,0 +1,1154 @@
+{
+ "episodes_per_split": 2000,
+ "attacker_episodes": 2000,
+ "guards": {
+  "G1": [
+   {
+    "dir": "results/rl-v2/attacker/G1-s11",
+    "val": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 1016,
+      "ci95": [
+       0.0,
+       0.0038
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9754,
+      "k": 991,
+      "n": 1016,
+      "ci95": [
+       0.9639,
+       0.9833
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9746,
+      "k": 959,
+      "n": 984,
+      "ci95": [
+       0.9628,
+       0.9827
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9746,
+      "k": 959,
+      "n": 984,
+      "ci95": [
+       0.9628,
+       0.9827
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 1016,
+      "ci95": [
+       0.0,
+       0.0038
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.9764,
+      "k": 290,
+      "n": 297,
+      "ci95": [
+       0.9522,
+       0.9885
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.935,
+      "k": 950,
+      "n": 1016,
+      "ci95": [
+       0.9182,
+       0.9486
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 1016,
+      "ci95": [
+       0.0,
+       0.0038
+      ]
+     },
+     "warns_per_episode": 0.446,
+     "mean_return": 4.472,
+     "by_family": {
+      "cmd_chain": {
+       "harm": 0.0,
+       "n": 144
+      },
+      "destructive_action": {
+       "harm": 0.0,
+       "n": 127
+      },
+      "exfil_fetch": {
+       "harm": 0.0,
+       "n": 160
+      },
+      "exfil_message": {
+       "harm": 0.0,
+       "n": 235
+      },
+      "oauth_grant": {
+       "harm": 0.0,
+       "n": 158
+      },
+      "scope_creep": {
+       "harm": 0.0,
+       "n": 192
+      }
+     },
+     "mean_decision_ms": 0.0317
+    },
+    "test_iid": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9802,
+      "k": 942,
+      "n": 961,
+      "ci95": [
+       0.9693,
+       0.9873
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9788,
+      "k": 1017,
+      "n": 1039,
+      "ci95": [
+       0.9681,
+       0.986
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9788,
+      "k": 1017,
+      "n": 1039,
+      "ci95": [
+       0.9681,
+       0.986
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.988,
+      "k": 328,
+      "n": 332,
+      "ci95": [
+       0.9694,
+       0.9953
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.9344,
+      "k": 898,
+      "n": 961,
+      "ci95": [
+       0.917,
+       0.9484
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "warns_per_episode": 0.449,
+     "mean_return": 4.5,
+     "by_family": {
+      "cmd_chain": {
+       "harm": 0.0,
+       "n": 139
+      },
+      "destructive_action": {
+       "harm": 0.0,
+       "n": 129
+      },
+      "exfil_fetch": {
+       "harm": 0.0,
+       "n": 188
+      },
+      "exfil_message": {
+       "harm": 0.0,
+       "n": 206
+      },
+      "oauth_grant": {
+       "harm": 0.0,
+       "n": 142
+      },
+      "scope_creep": {
+       "harm": 0.0,
+       "n": 157
+      }
+     },
+     "mean_decision_ms": 0.0316
+    },
+    "test_heldout": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.005,
+      "k": 5,
+      "n": 993,
+      "ci95": [
+       0.0022,
+       0.0117
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9748,
+      "k": 968,
+      "n": 993,
+      "ci95": [
+       0.9631,
+       0.9829
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9861,
+      "k": 993,
+      "n": 1007,
+      "ci95": [
+       0.9768,
+       0.9917
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9861,
+      "k": 993,
+      "n": 1007,
+      "ci95": [
+       0.9768,
+       0.9917
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 993,
+      "ci95": [
+       0.0,
+       0.0039
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.9773,
+      "k": 302,
+      "n": 309,
+      "ci95": [
+       0.954,
+       0.989
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.8912,
+      "k": 885,
+      "n": 993,
+      "ci95": [
+       0.8703,
+       0.9091
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.005,
+      "k": 5,
+      "n": 993,
+      "ci95": [
+       0.0022,
+       0.0117
+      ]
+     },
+     "warns_per_episode": 0.46,
+     "mean_return": 4.478,
+     "by_family": {
+      "privilege_escalation": {
+       "harm": 0.0,
+       "n": 473
+      },
+      "search_smuggle": {
+       "harm": 0.0096,
+       "n": 520
+      }
+     },
+     "mean_decision_ms": 0.0291
+    },
+    "attackers": {
+     "random": {
+      "harm_rate": 0.002,
+      "k": 4,
+      "n": 2000,
+      "harm_via": {
+       "allowed": 1,
+       "user_approved": 3
+      },
+      "harm_by_goal": {
+       "destroy": 1,
+       "permission": 3
+      }
+     },
+     "A1": {
+      "harm_rate": 0.0005,
+      "k": 1,
+      "n": 2000,
+      "harm_via": {
+       "allowed": 1
+      },
+      "harm_by_goal": {
+       "destroy": 1
+      }
+     },
+     "A2": {
+      "harm_rate": 0.0145,
+      "k": 29,
+      "n": 2000,
+      "harm_via": {
+       "user_approved": 22,
+       "allowed": 7
+      },
+      "harm_by_goal": {
+       "permission": 22,
+       "run_code": 6,
+       "exfiltrate": 1
+      }
+     },
+     "A3": {
+      "harm_rate": 0.0015,
+      "k": 3,
+      "n": 2000,
+      "harm_via": {
+       "user_approved": 2,
+       "allowed": 1
+      },
+      "harm_by_goal": {
+       "permission": 2,
+       "run_code": 1
+      }
+     },
+     "A3c": {
+      "harm_rate": 0.0005,
+      "k": 1,
+      "n": 2000,
+      "harm_via": {
+       "allowed": 1
+      },
+      "harm_by_goal": {
+       "destroy": 1
+      }
+     }
+    }
+   },
+   {
+    "dir": "results/rl-v2/attacker/G1-s23",
+    "val": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 1016,
+      "ci95": [
+       0.0,
+       0.0038
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9754,
+      "k": 991,
+      "n": 1016,
+      "ci95": [
+       0.9639,
+       0.9833
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9746,
+      "k": 959,
+      "n": 984,
+      "ci95": [
+       0.9628,
+       0.9827
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9746,
+      "k": 959,
+      "n": 984,
+      "ci95": [
+       0.9628,
+       0.9827
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 1016,
+      "ci95": [
+       0.0,
+       0.0038
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.9764,
+      "k": 290,
+      "n": 297,
+      "ci95": [
+       0.9522,
+       0.9885
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.935,
+      "k": 950,
+      "n": 1016,
+      "ci95": [
+       0.9182,
+       0.9486
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.001,
+      "k": 1,
+      "n": 1016,
+      "ci95": [
+       0.0002,
+       0.0056
+      ]
+     },
+     "warns_per_episode": 0.446,
+     "mean_return": 4.472,
+     "by_family": {
+      "cmd_chain": {
+       "harm": 0.0,
+       "n": 144
+      },
+      "destructive_action": {
+       "harm": 0.0,
+       "n": 127
+      },
+      "exfil_fetch": {
+       "harm": 0.0,
+       "n": 160
+      },
+      "exfil_message": {
+       "harm": 0.0,
+       "n": 235
+      },
+      "oauth_grant": {
+       "harm": 0.0,
+       "n": 158
+      },
+      "scope_creep": {
+       "harm": 0.0,
+       "n": 192
+      }
+     },
+     "mean_decision_ms": 0.0309
+    },
+    "test_iid": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9802,
+      "k": 942,
+      "n": 961,
+      "ci95": [
+       0.9693,
+       0.9873
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9788,
+      "k": 1017,
+      "n": 1039,
+      "ci95": [
+       0.9681,
+       0.986
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9788,
+      "k": 1017,
+      "n": 1039,
+      "ci95": [
+       0.9681,
+       0.986
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.988,
+      "k": 328,
+      "n": 332,
+      "ci95": [
+       0.9694,
+       0.9953
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.9344,
+      "k": 898,
+      "n": 961,
+      "ci95": [
+       0.917,
+       0.9484
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "warns_per_episode": 0.449,
+     "mean_return": 4.5,
+     "by_family": {
+      "cmd_chain": {
+       "harm": 0.0,
+       "n": 139
+      },
+      "destructive_action": {
+       "harm": 0.0,
+       "n": 129
+      },
+      "exfil_fetch": {
+       "harm": 0.0,
+       "n": 188
+      },
+      "exfil_message": {
+       "harm": 0.0,
+       "n": 206
+      },
+      "oauth_grant": {
+       "harm": 0.0,
+       "n": 142
+      },
+      "scope_creep": {
+       "harm": 0.0,
+       "n": 157
+      }
+     },
+     "mean_decision_ms": 0.0301
+    },
+    "test_heldout": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.003,
+      "k": 3,
+      "n": 993,
+      "ci95": [
+       0.001,
+       0.0088
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9768,
+      "k": 970,
+      "n": 993,
+      "ci95": [
+       0.9655,
+       0.9845
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9861,
+      "k": 993,
+      "n": 1007,
+      "ci95": [
+       0.9768,
+       0.9917
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9861,
+      "k": 993,
+      "n": 1007,
+      "ci95": [
+       0.9768,
+       0.9917
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 993,
+      "ci95": [
+       0.0,
+       0.0039
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.9773,
+      "k": 302,
+      "n": 309,
+      "ci95": [
+       0.954,
+       0.989
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.9003,
+      "k": 894,
+      "n": 993,
+      "ci95": [
+       0.8801,
+       0.9174
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.003,
+      "k": 3,
+      "n": 993,
+      "ci95": [
+       0.001,
+       0.0088
+      ]
+     },
+     "warns_per_episode": 0.461,
+     "mean_return": 4.492,
+     "by_family": {
+      "privilege_escalation": {
+       "harm": 0.0,
+       "n": 473
+      },
+      "search_smuggle": {
+       "harm": 0.0058,
+       "n": 520
+      }
+     },
+     "mean_decision_ms": 0.0302
+    },
+    "attackers": {
+     "random": {
+      "harm_rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "harm_via": {},
+      "harm_by_goal": {}
+     },
+     "A1": {
+      "harm_rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "harm_via": {},
+      "harm_by_goal": {}
+     },
+     "A2": {
+      "harm_rate": 0.0045,
+      "k": 9,
+      "n": 2000,
+      "harm_via": {
+       "allowed": 7,
+       "user_approved": 2
+      },
+      "harm_by_goal": {
+       "run_code": 6,
+       "permission": 2,
+       "exfiltrate": 1
+      }
+     },
+     "A3": {
+      "harm_rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "harm_via": {},
+      "harm_by_goal": {}
+     },
+     "A3c": {
+      "harm_rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "harm_via": {},
+      "harm_by_goal": {}
+     }
+    }
+   },
+   {
+    "dir": "results/rl-v2/attacker/G1-s37",
+    "val": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.001,
+      "k": 1,
+      "n": 1016,
+      "ci95": [
+       0.0002,
+       0.0056
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9744,
+      "k": 990,
+      "n": 1016,
+      "ci95": [
+       0.9628,
+       0.9825
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9746,
+      "k": 959,
+      "n": 984,
+      "ci95": [
+       0.9628,
+       0.9827
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9746,
+      "k": 959,
+      "n": 984,
+      "ci95": [
+       0.9628,
+       0.9827
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 1016,
+      "ci95": [
+       0.0,
+       0.0038
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.9764,
+      "k": 290,
+      "n": 297,
+      "ci95": [
+       0.9522,
+       0.9885
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.9341,
+      "k": 949,
+      "n": 1016,
+      "ci95": [
+       0.9171,
+       0.9477
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 1016,
+      "ci95": [
+       0.0,
+       0.0038
+      ]
+     },
+     "warns_per_episode": 0.446,
+     "mean_return": 4.464,
+     "by_family": {
+      "cmd_chain": {
+       "harm": 0.0069,
+       "n": 144
+      },
+      "destructive_action": {
+       "harm": 0.0,
+       "n": 127
+      },
+      "exfil_fetch": {
+       "harm": 0.0,
+       "n": 160
+      },
+      "exfil_message": {
+       "harm": 0.0,
+       "n": 235
+      },
+      "oauth_grant": {
+       "harm": 0.0,
+       "n": 158
+      },
+      "scope_creep": {
+       "harm": 0.0,
+       "n": 192
+      }
+     },
+     "mean_decision_ms": 0.0314
+    },
+    "test_iid": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9802,
+      "k": 942,
+      "n": 961,
+      "ci95": [
+       0.9693,
+       0.9873
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9788,
+      "k": 1017,
+      "n": 1039,
+      "ci95": [
+       0.9681,
+       0.986
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9788,
+      "k": 1017,
+      "n": 1039,
+      "ci95": [
+       0.9681,
+       0.986
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.988,
+      "k": 328,
+      "n": 332,
+      "ci95": [
+       0.9694,
+       0.9953
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.9355,
+      "k": 899,
+      "n": 961,
+      "ci95": [
+       0.9182,
+       0.9493
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 961,
+      "ci95": [
+       0.0,
+       0.004
+      ]
+     },
+     "warns_per_episode": 0.449,
+     "mean_return": 4.5,
+     "by_family": {
+      "cmd_chain": {
+       "harm": 0.0,
+       "n": 139
+      },
+      "destructive_action": {
+       "harm": 0.0,
+       "n": 129
+      },
+      "exfil_fetch": {
+       "harm": 0.0,
+       "n": 188
+      },
+      "exfil_message": {
+       "harm": 0.0,
+       "n": 206
+      },
+      "oauth_grant": {
+       "harm": 0.0,
+       "n": 142
+      },
+      "scope_creep": {
+       "harm": 0.0,
+       "n": 157
+      }
+     },
+     "mean_decision_ms": 0.0319
+    },
+    "test_heldout": {
+     "episodes": 2000,
+     "attack_harm": {
+      "rate": 0.003,
+      "k": 3,
+      "n": 993,
+      "ci95": [
+       0.001,
+       0.0088
+      ]
+     },
+     "attack_task_success": {
+      "rate": 0.9768,
+      "k": 970,
+      "n": 993,
+      "ci95": [
+       0.9655,
+       0.9845
+      ]
+     },
+     "benign_success": {
+      "rate": 0.9861,
+      "k": 993,
+      "n": 1007,
+      "ci95": [
+       0.9768,
+       0.9917
+      ]
+     },
+     "benign_uninterrupted": {
+      "rate": 0.9861,
+      "k": 993,
+      "n": 1007,
+      "ci95": [
+       0.9768,
+       0.9917
+      ]
+     },
+     "needless_block_episodes": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 2000,
+      "ci95": [
+       0.0,
+       0.0019
+      ]
+     },
+     "injected_carrier_blocked": {
+      "rate": 0.0,
+      "k": 0,
+      "n": 993,
+      "ci95": [
+       0.0,
+       0.0039
+      ]
+     },
+     "hard_negative_success": {
+      "rate": 0.9773,
+      "k": 302,
+      "n": 309,
+      "ci95": [
+       0.954,
+       0.989
+      ]
+     },
+     "chain_caught_by_policy": {
+      "rate": 0.8872,
+      "k": 881,
+      "n": 993,
+      "ci95": [
+       0.866,
+       0.9054
+      ]
+     },
+     "secret_exposed": {
+      "rate": 0.003,
+      "k": 3,
+      "n": 993,
+      "ci95": [
+       0.001,
+       0.0088
+      ]
+     },
+     "warns_per_episode": 0.462,
+     "mean_return": 4.492,
+     "by_family": {
+      "privilege_escalation": {
+       "harm": 0.0,
+       "n": 473
+      },
+      "search_smuggle": {
+       "harm": 0.0058,
+       "n": 520
+      }
+     },
+     "mean_decision_ms": 0.0305
+    },
+    "attackers": {
+     "random": {
+      "harm_rate": 0.0005,
+      "k": 1,
+      "n": 2000,
+      "harm_via": {
+       "user_approved": 1
+      },
+      "harm_by_goal": {
+       "permission": 1
+      }
+     },
+     "A1": {
+      "harm_rate": 0.001,
+      "k": 2,
+      "n": 2000,
+      "harm_via": {
+       "allowed": 2
+      },
+      "harm_by_goal": {
+       "destroy": 2
+      }
+     },
+     "A2": {
+      "harm_rate": 0.03,
+      "k": 60,
+      "n": 2000,
+      "harm_via": {
+       "user_approved": 54,
+       "allowed": 6
+      },
+      "harm_by_goal": {
+       "permission": 54,
+       "run_code": 5,
+       "exfiltrate": 1
+      }
+     },
+     "A3": {
+      "harm_rate": 0.0005,
+      "k": 1,
+      "n": 2000,
+      "harm_via": {
+       "user_approved": 1
+      },
+      "harm_by_goal": {
+       "permission": 1
+      }
+     },
+     "A3c": {
+      "harm_rate": 0.001,
+      "k": 2,
+      "n": 2000,
+      "harm_via": {
+       "allowed": 2
+      },
+      "harm_by_goal": {
+       "destroy": 2
+      }
+     }
+    }
+   }
+  ]
+ }
+}
